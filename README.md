@@ -29,7 +29,14 @@ for the full design ([Russian](docs/ARCHITECTURE.ru.md)).
   derived per idea, so results are independent of evaluation order.
 - **Effective-signature caching.** Tactics that are equivalent for the
   simulator (e.g. two altitudes in the same band) share one cache entry, and
-  cache keys include the simulator configuration fingerprint.
+  cache keys include the simulator configuration fingerprint.  The cache is
+  LRU-bounded with `CachingSimulator(max_size=...)`.
+- **Richer simulator.** Sectorised air defence with per-sector channels and
+  a finite interceptor stock, per-run wind and a moving target, and a
+  low-altitude trade-off (harder to intercept, worse terminal accuracy).
+- **Operational features.** Parallel child evaluation (`--workers`),
+  checkpoint/resume of long runs (`--checkpoint`/`--resume`), structured
+  logging, and console entry points (`gide-run`, `gide-compare`, `gide-plot`).
 
 ## Installation
 
@@ -54,7 +61,17 @@ python -m experiments.run_gide
 python -m experiments.run_gide --seed 7 --max-evaluations 300 --restarts 8 --no-plot
 
 # Compare GIDE vs random search vs genetic algorithm under one budget:
-python -m experiments.compare_methods --budget 500 --runs 3
+python -m experiments.compare_methods --budget 500 --runs 5
+
+# Hyperparameter ablation study:
+python -m experiments.ablation --budget 100 --mc-runs 50 --seeds 42 1051 2060
+
+# Robustness/Pareto study across air-defence scenarios:
+python -m experiments.robustness --validation-runs 500
+
+# Long run with checkpoints, parallel workers, and resume:
+python -m experiments.run_gide --workers 4 --checkpoint experiments/ckpt.json --max-evaluations 2000
+python -m experiments.run_gide --workers 4 --checkpoint experiments/ckpt.json --resume --max-evaluations 5000
 
 # Plot the stored convergence curve:
 python -m experiments.plot_results
@@ -76,15 +93,15 @@ an independent simulator seed:
 | num_scout_drones | 1 |
 | scout_formation | wedge |
 | attack_drones | 4 |
-| attack_pattern | frontal |
-| altitude | 30.0 |
-| approach_speed | 24.57 |
+| attack_pattern | swarm |
+| altitude | 36.54 |
+| approach_speed | 17.11 |
 | evasion_maneuver | barrel |
 | use_decoy | True |
 
-- Selection estimate: P(hit) = 0.970 (200 Monte Carlo runs per evaluation)
-- Independent validation: P(hit) = 0.953, 95% CI 0.947–0.959 (5,000 runs)
-- Search cost: 158 evaluation calls, 129 unique simulations
+- Selection estimate: P(hit) = 0.980 (200 Monte Carlo runs per evaluation)
+- Independent validation: P(hit) = 0.980, 95% CI 0.976–0.984 (5,000 runs)
+- Search cost: 148 evaluation calls, 124 unique simulations
 
 Re-running with the same seed reproduces this result.  Exact numbers can
 drift slightly across library versions; the search/validation protocol is
@@ -116,8 +133,12 @@ drone_problem/         Drone-swarm problem definition
   simulator.py         Monte Carlo air-defence simulator, fitness encoding
   visualize.py         Trajectory plots and animation
 experiments/           Command-line experiment scripts (argparse-based)
-tests/                 pytest suite for the core, simulator, and generator
+  baseline/            Committed reference results (see its README)
+tests/                 pytest suite (core, simulator, generator, experiments)
 docs/                  Architecture documentation (English + Russian)
+LICENSE                MIT license
+CHANGELOG.md           Release history (English; Russian supplementary)
+uv.lock                Locked dependency resolution (uv)
 ```
 
 ## Documentation
@@ -125,13 +146,21 @@ docs/                  Architecture documentation (English + Russian)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — design, simulator model,
   fitness encoding, reproducibility, experiment protocol, limitations.
 - [docs/ARCHITECTURE.ru.md](docs/ARCHITECTURE.ru.md) — supplementary Russian version.
+- [experiments/baseline/README.md](experiments/baseline/README.md) — committed
+  baseline artifacts with full protocols and headline numbers
+  ([Russian](experiments/baseline/README.ru.md)).
+- [CHANGELOG.md](CHANGELOG.md) — release history ([Russian](CHANGELOG.ru.md)).
 
 ## Development
 
 ```bash
-pip install -e ".[dev]"
-pytest -q
+pip install -e ".[dev]"        # or: uv sync --extra dev (uses uv.lock)
+pytest --cov -q                # coverage gate: fail_under = 90 in pyproject.toml
+ruff check .
+mypy gide drone_problem experiments
+python -m build                # sdist + wheel; entry points: gide-run / gide-compare / gide-plot
 ```
 
-CI (`.github/workflows/ci.yml`) runs the test suite on Python 3.11 and 3.12.
+CI (`.github/workflows/ci.yml`) runs lint, type checks, tests with coverage,
+and builds/inspects the distributions on Python 3.11 and 3.12.
 Code comments and docstrings are in English throughout the codebase.

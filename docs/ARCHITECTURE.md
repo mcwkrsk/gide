@@ -43,6 +43,12 @@ Stopping: the budget counts `simulator.evaluate` calls.  With
 both numbers.  `target_fitness` stops the search as soon as the best
 observed fitness reaches it.
 
+Progress is emitted through the `gide.core` logger (structured logging;
+`verbose` only maps to the logger level).  `n_workers > 1` evaluates each
+child batch in a process pool with identical results for deterministic
+per-idea simulators, and `checkpoint_path`/`resume` persist and restore
+the best idea plus evaluation history between processes (section 5).
+
 All randomness in the core flows through an injected `random.Random`;
 generators receive their own injected instance.  No global random state
 is used anywhere in the search path.
@@ -68,9 +74,13 @@ the simulator only through its band (see section 5).
 
 ## 4. Simulator model
 
-Two-dimensional field, target at the origin, drones start at radius
-≈200 m and fly straight at the target.  Roles differ: only **attackers**
+Two-dimensional field, target starts at the origin, drones start at
+radius ≈200 m and home at the target.  Roles differ: only **attackers**
 can destroy the target; **scouts** carry no warhead but jam air defence.
+Each run redraws wind (up to `WIND_MAX_SPEED = 3 m/s`, random direction)
+and target velocity (up to `TARGET_SPEED_MAX = 2 m/s`): both shift each
+drone's closing speed along its ray, bend the recorded path, and reduce
+terminal accuracy (reduced-order homing model, see limitations).
 
 ### Start layout (formations and patterns are causal)
 
@@ -79,26 +89,33 @@ can destroy the target; **scouts** carry no warhead but jam air defence.
 | `scout_formation=line` | Scouts on a simultaneous arc. |
 | `scout_formation=wedge` | Leader closest to the target; followers trail at larger radii (staggered arrival). |
 | `scout_formation=random` | Uniform random start angles/radii (per run). |
-| `attack_pattern=frontal` | One simultaneous wave on one axis. |
+| `attack_pattern=frontal` | One simultaneous wave inside a single sector. |
 | `attack_pattern=flank` | Early fixing wave (40%, starting closer) + later main wave on one offset axis. |
-| `attack_pattern=pincer` | Two axes (0 and π); the second wave is slightly delayed. |
-| `attack_pattern=swarm` | Evenly spread axes in four staggered waves. |
+| `attack_pattern=pincer` | Two opposite sectors (π/4 and 5π/4); the second wave is slightly delayed. |
+| `attack_pattern=swarm` | Evenly spread axes across all four sectors in staggered waves. |
 
-Approach axes by themselves do not change exposure (all paths have the
-same length inside the zone); radii/wave timing do, through the channel
-limit below.  Angles are still meaningful for visualisation.
+Approach axes matter through sector assignment below (paths have the
+same length inside the zone) and through radii/wave timing.  Concentrating
+in one sector saturates only that sector's channels; spreading over
+sectors faces the sum of all sector channels.
 
 ### Air defence per step
 
-1. Move all live drones towards the target (`approach_speed * DT`).
+1. Move all live drones towards the target at their wind/target-adjusted
+   closing speeds along their initial rays.
 2. Attackers entering the target radius roll terminal accuracy: success
-   probability 1 above `TERMINAL_SPEED_THRESHOLD = 22 m/s`, then
-   `1 - 0.02 * (speed - 22)` (floor 0.5).  A miss expends the attacker.
-3. The defence has `AD_CHANNELS = 3` engagement channels.  Each step it
-   chooses up to 3 targets uniformly among drones in the detection zone
-   (radius 80 m) plus, when `use_decoy` is set, `DECOY_COUNT = 2` phantom
-   tracks that absorb engagements.  Simultaneous arrivals therefore
-   saturate the defence.
+   probability starts at 1 and drops with approach speed above
+   `TERMINAL_SPEED_THRESHOLD = 22 m/s` (`1 - 0.02 * (speed - 22)`), with
+   the altitude-band factor (low ×0.9, mid/high ×1.0 — the low-altitude
+   trade-off), and with per-run wind/target factors (floor 0.5 overall).
+   A miss expends the attacker.
+3. The defence is sectorised into four quadrants with
+   `AD_CHANNELS_PER_SECTOR = 2` engagements each per step.  In every
+   occupied sector it chooses targets uniformly among that sector's
+   drones in the detection zone (radius 80 m) plus its share of
+   `DECOY_COUNT = 2` phantom tracks (when decoys are used).  Every
+   engagement consumes one interceptor from `INTERCEPTOR_STOCK = 80`;
+   when the stock is empty the defence stops firing.
 4. A targeted drone is destroyed with probability
    `0.12 * altitude_band_mod * evasion_mod * jam`, where `jam` is
    `0.85 ** (live scouts in the zone)`, floored at 0.4.  Altitude bands
@@ -110,13 +127,15 @@ the fraction of successes over `NUM_MONTE_CARLO_RUNS` (200 by default).
 
 ### Known modelling limitations
 
-- No sectorised air defence: `frontal` vs `pincer` differ only through
-  wave timing, not opposing axes facing separate defences.
-- Saturation makes concentration attractive; real trade-offs (radar
-  tracking quality per axis, interceptor inventory per site) are absent.
-- Altitude is a three-step modifier, not weather/terrain physics.
-  These are deliberate simplifications of a teaching model, not claims
-  about real systems.
+- Wind and target motion use a reduced-order homing approximation
+  (closing-speed shifts plus blended recorded paths), not full
+  six-degree-of-freedom flight physics.
+- Sectors are quadrants with identical channels; there is no per-site
+  radar quality, tracking degradation, or interceptor reload model
+  (the stock is simply finite).
+- Altitude is a three-step modifier with a terminal trade-off, not
+  weather/terrain physics.  These are deliberate simplifications of a
+  teaching model, not claims about real systems.
 
 ## 5. Reproducibility and caching
 
@@ -131,7 +150,18 @@ effective signature collapses altitude to its band.  Consequences:
 
 `CachingSimulator` keys entries by
 `SHA256(config_fingerprint | effective_signature)`.  Changing any
-simulator configuration therefore cannot resurrect stale results.
+simulator configuration therefore cannot resurrect stale results.  An
+optional `max_size` bounds the cache with LRU eviction.
+
+Two operational notes: with `GIDE(n_workers > 1)` child batches are
+evaluated in a process pool (each worker holds its own simulator/cache
+copy, so the parent's cache counters do not reflect worker simulations —
+`evaluations_used` remains the authoritative call count; per-idea RNG
+derivation keeps results identical to sequential evaluation).  With
+`checkpoint_path` set, the best idea, fitness, and full evaluation
+history are written atomically (temp file + rename) after every phase;
+`resume=True` restores them and continues with ILS restarts under the new
+run's budget (the RNG stream itself is not restored).
 
 ## 6. Experiment protocol
 
@@ -145,10 +175,27 @@ simulator configuration therefore cannot resurrect stale results.
   elitism) under the same `simulator.evaluate` budget.  GIDE receives
   the budget as `max_evaluations`; methods that stop early are padded
   and their actual evaluation/unique-simulation counts are reported.
-  Curves shown are medians over runs; the JSON summary records final
-  fitness, feasibility rate, and per-run diagnostics.  Because every
+  Curves shown are medians over runs with IQR bands; the JSON summary
+  records final fitness, bootstrap median CIs, Mann-Whitney comparisons
+  against GIDE, feasibility rate, and per-run diagnostics.  Because every
   method shares the per-idea simulator streams, ordering effects are
   eliminated.
+- `experiments/ablation.py` — one-factor-at-a-time sensitivity of the GIDE
+  hyperparameters (mutation probability, children per step, depth, ILS
+  restarts, seeds deepened) under a fixed evaluation budget, summarised by
+  median fitness and feasible rate per level.
+- `experiments/robustness.py` — a fixed candidate portfolio scored under
+  several air-defence scenarios (base/strong/weak/long-range); per-scenario
+  and worst-case (robust) Pareto fronts over (drones, hit probability).
+- Committed reference artifacts live in `experiments/baseline/` (tracked,
+  unlike the git-ignored top-level outputs) with exact regeneration
+  commands.  Current headline numbers: the default run validates a
+  5-drone tactic at P=0.980 (95% CI 0.976–0.984); the 10-run comparison
+  (budget 150) yields medians GIDE 5.0 / GA 5.5 / Random 6.0 with bootstrap
+  CIs and Mann–Whitney p=0.087 (vs Random) and p=0.968 (vs GA) — no
+  significant advantage at 0.05; ablation signals favour stronger mutation
+  and ILS restarts; under the strong-AD scenario no portfolio candidate is
+  feasible.
 - `experiments/plot_results.py` — redraws the convergence curve from a
   saved result JSON (symlog axis, since fitness spans the penalty cliff).
 

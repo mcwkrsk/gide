@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import copy
-from typing import Any, Dict
+from typing import Any
 
 from gide.interfaces import Idea
 
@@ -15,14 +15,14 @@ class DroneIdea(Idea):
         params: Mapping of parameter name to value.
     """
 
-    def __init__(self, params: Dict[str, Any]) -> None:
-        self.params: Dict[str, Any] = params
+    def __init__(self, params: dict[str, Any]) -> None:
+        self.params: dict[str, Any] = params
 
-    def clone(self) -> "DroneIdea":
+    def clone(self) -> DroneIdea:
         """Return a deep copy of this tactic."""
         return DroneIdea(copy.deepcopy(self.params))
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Return a deep copy of the parameter dictionary."""
         return copy.deepcopy(self.params)
 

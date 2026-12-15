@@ -1,0 +1,46 @@
+# Changelog
+
+Primary documentation is in English. Supplementary Russian version:
+[CHANGELOG.ru.md](CHANGELOG.ru.md).
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Sectorised air defence (per-quadrant engagement channels), finite
+  interceptor stock, per-run wind and moving target, and the low-altitude
+  terminal-accuracy trade-off in the simulator.
+- Parallel child evaluation (`GIDE(n_workers=...)`, `--workers` flags).
+- Checkpoint/resume for GIDE runs (`--checkpoint`, `--resume`).
+- LRU-bounded simulator cache (`CachingSimulator(max_size=...)`).
+- Structured logging through the `gide.core` logger.
+- Ablation study (`experiments.ablation`) and robustness/Pareto study
+  (`experiments.robustness`) with committed baseline artifacts under
+  `experiments/baseline/`.
+- Bootstrap median confidence intervals and Mann-Whitney comparisons in the
+  method comparison; IQR bands on convergence plots.
+- Console entry points: `gide-run`, `gide-compare`, `gide-plot`.
+- Coverage/ruff/mypy configuration and CI build checks; `uv.lock`.
+
+## [2.1.0] - 2026-12-15
+
+### Added
+- Full overhaul of the optimiser and the drone-swarm simulator (see README).
+- English-first documentation with supplementary Russian versions.
+
+## [2.0.0] - 2026-12-15
+
+### Changed
+- Gradient-bearing fitness encoding with a safety margin, per-idea RNG
+  derivation, effective-signature caching, evaluation budgets, sideways
+  moves, and ILS restarts.
+- All documentation translated to English-first layout; code comments in
+  English throughout.
+
+## [1.0.0]
+
+### Added
+- Initial GIDE implementation and drone-swarm problem definition.

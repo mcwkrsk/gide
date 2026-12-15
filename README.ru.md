@@ -27,7 +27,14 @@ GIDE — это переиспользуемый эволюционный опт
   поэтому результаты не зависят от порядка вычислений.
 - **Кеширование по эффективной сигнатуре.** Тактики, эквивалентные для симулятора
   (например, две высоты внутри одной полосы), разделяют одну запись кеша, а ключ кеша
-  включает отпечаток конфигурации симулятора.
+  включает отпечаток конфигурации симулятора. Кеш ограничен LRU через
+  `CachingSimulator(max_size=...)`.
+- **Более богатый симулятор.** Секторная ПВО с каналами по секторам и конечным запасом
+  перехватчиков, ветер и движущаяся цель на каждый прогон, компромисс малой высоты
+  (труднее перехватить, хуже терминальная точность).
+- **Эксплуатационные возможности.** Параллельная оценка потомков (`--workers`),
+  контрольные точки и возобновление длинных запусков (`--checkpoint`/`--resume`),
+  структурированное логирование и консольные entry-points (`gide-run`, `gide-compare`, `gide-plot`).
 
 ## Установка
 
@@ -51,7 +58,17 @@ python -m experiments.run_gide
 python -m experiments.run_gide --seed 7 --max-evaluations 300 --restarts 8 --no-plot
 
 # Сравнение GIDE vs случайный поиск vs генетический алгоритм при одном бюджете:
-python -m experiments.compare_methods --budget 500 --runs 3
+python -m experiments.compare_methods --budget 500 --runs 5
+
+# Ablation-исследование гиперпараметров:
+python -m experiments.ablation --budget 100 --mc-runs 50 --seeds 42 1051 2060
+
+# Исследование робастности/Pareto по сценариям ПВО:
+python -m experiments.robustness --validation-runs 500
+
+# Длинный запуск с контрольными точками, параллельными воркерами и возобновлением:
+python -m experiments.run_gide --workers 4 --checkpoint experiments/ckpt.json --max-evaluations 2000
+python -m experiments.run_gide --workers 4 --checkpoint experiments/ckpt.json --resume --max-evaluations 5000
 
 # Построить кривую сходимости из сохранённого результата:
 python -m experiments.plot_results
@@ -72,15 +89,15 @@ pytest -q
 | num_scout_drones | 1 |
 | scout_formation | wedge |
 | attack_drones | 4 |
-| attack_pattern | frontal |
-| altitude | 30.0 |
-| approach_speed | 24.57 |
+| attack_pattern | swarm |
+| altitude | 36.54 |
+| approach_speed | 17.11 |
 | evasion_maneuver | barrel |
 | use_decoy | True |
 
-- Оценка при отборе: P(hit) = 0.970 (200 прогонов Монте-Карло на вычисление)
-- Независимая валидация: P(hit) = 0.953, 95% ДИ 0.947–0.959 (5 000 прогонов)
-- Стоимость поиска: 158 вызовов вычисления, 129 уникальных симуляций
+- Оценка при отборе: P(hit) = 0.980 (200 прогонов Монте-Карло на вычисление)
+- Независимая валидация: P(hit) = 0.980, 95% ДИ 0.976–0.984 (5 000 прогонов)
+- Стоимость поиска: 148 вызовов вычисления, 124 уникальные симуляции
 
 Повторный запуск с тем же seed воспроизводит результат. Точные числа могут немного
 плавать между версиями библиотек; протокол поиска и валидации описан в
@@ -112,8 +129,12 @@ drone_problem/         Постановка задачи роя дронов
   simulator.py         Монте-Карло симулятор ПВО, кодирование fitness
   visualize.py         Графики траекторий и анимация
 experiments/           CLI-скрипты экспериментов (на argparse)
-tests/                 Тесты pytest: ядро, симулятор, генератор
+  baseline/            Зафиксированные эталонные результаты (см. его README)
+tests/                 Тесты pytest (ядро, симулятор, генератор, эксперименты)
 docs/                  Документация по архитектуре (English + русский вариант)
+LICENSE                Лицензия MIT
+CHANGELOG.md           История релизов (English; дополнительная русская версия)
+uv.lock                Зафиксированное разрешение зависимостей (uv)
 ```
 
 ## Документация
@@ -121,13 +142,21 @@ docs/                  Документация по архитектуре (Eng
 - [docs/ARCHITECTURE.ru.md](docs/ARCHITECTURE.ru.md) — архитектура, модель симулятора,
   кодирование fitness, воспроизводимость, протокол экспериментов, ограничения.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — основной английский вариант.
+- [experiments/baseline/README.ru.md](experiments/baseline/README.ru.md) —
+  зафиксированные baseline-артефакты с полными протоколами и ключевыми числами
+  ([English](experiments/baseline/README.md)).
+- [CHANGELOG.ru.md](CHANGELOG.ru.md) — история релизов ([English](CHANGELOG.md)).
 
 ## Разработка
 
 ```bash
-pip install -e ".[dev]"
-pytest -q
+pip install -e ".[dev]"        # или: uv sync --extra dev (использует uv.lock)
+pytest --cov -q                # порог покрытия: fail_under = 90 в pyproject.toml
+ruff check .
+mypy gide drone_problem experiments
+python -m build                # sdist + wheel; entry-points: gide-run / gide-compare / gide-plot
 ```
 
-CI (`.github/workflows/ci.yml`) прогоняет тесты на Python 3.11 и 3.12.
+CI (`.github/workflows/ci.yml`) выполняет линтер, проверку типов, тесты
+с покрытием и сборку/проверку дистрибутивов на Python 3.11 и 3.12.
 Комментарии и docstring в коде — на английском языке по всему проекту.

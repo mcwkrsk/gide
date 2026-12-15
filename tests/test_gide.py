@@ -1,10 +1,11 @@
 """Unit tests for the GIDE core algorithm and caching wrapper."""
 
+import json
+import logging
 import random
 
 from gide import GIDE, CachingSimulator
 from gide.interfaces import Idea, IdeaGenerator, Simulator
-
 
 # ---------------------------------------------------------------------------
 # One-dimensional toy problem: minimise f(x) = x**2
@@ -40,6 +41,9 @@ class ScalarGenerator(IdeaGenerator):
 
     def generate_random_mutation(self, parent: ScalarIdea) -> ScalarIdea:
         return self.generate_initial()
+
+    def idea_from_dict(self, data) -> ScalarIdea:
+        return ScalarIdea(float(data["x"]))
 
 
 class QuadraticSimulator(Simulator):
@@ -204,6 +208,64 @@ class TestGIDEBudget:
 
 
 # ---------------------------------------------------------------------------
+# Logging, checkpoint/resume, parallelism
+# ---------------------------------------------------------------------------
+
+class TestAdvancedFeatures:
+    def test_verbose_progress_goes_through_logging(self, caplog):
+        with caplog.at_level(logging.INFO, logger="gide.core"):
+            gide = make_gide(
+                ScalarGenerator(seed=6), QuadraticSimulator(),
+                num_initial_ideas=3, max_deepening_depth=2, verbose=True,
+            )
+            gide.run()
+        assert any("Done. Best fitness" in record.message for record in caplog.records)
+
+    def test_checkpoint_and_resume(self, tmp_path):
+        checkpoint = str(tmp_path / "gide_checkpoint.json")
+        gen = ScalarGenerator(seed=5)
+        sim = QuadraticSimulator()
+        gide = make_gide(
+            gen, sim, seed=5, num_initial_ideas=4, max_deepening_depth=4,
+            max_evaluations=30, checkpoint_path=checkpoint,
+        )
+        best_first = gide.run()
+        used_first = gide.evaluations_used
+
+        payload = json.loads(open(checkpoint, encoding="utf-8").read())
+        assert payload["best_idea"] == best_first.to_dict()
+        assert payload["evaluations_used"] == used_first
+        assert payload["stage"] in {"initial", "deepening", "ils"}
+
+        gen2 = ScalarGenerator(seed=5)
+        sim2 = QuadraticSimulator()
+        resumed = make_gide(
+            gen2, sim2, seed=5, num_initial_ideas=4, max_deepening_depth=4,
+            max_evaluations=used_first + 40, max_restarts=5,
+            checkpoint_path=checkpoint, resume=True,
+        )
+        best_second = resumed.run()
+        assert used_first < resumed.evaluations_used <= used_first + 40
+        assert sim2.evaluate(best_second) <= sim2.evaluate(best_first)
+
+    def test_parallel_evaluation_matches_sequential(self):
+        def run_once(n_workers):
+            gen = ScalarGenerator(seed=21)
+            sim = QuadraticSimulator()
+            gide = make_gide(
+                gen, sim, seed=21, num_initial_ideas=4, max_deepening_depth=3,
+                num_children_per_step=4, n_workers=n_workers,
+            )
+            best = gide.run()
+            return sim.evaluate(best), list(gide.evaluation_history)
+
+        fitness_seq, history_seq = run_once(n_workers=1)
+        fitness_par, history_par = run_once(n_workers=2)
+        assert fitness_par == fitness_seq
+        assert history_par == history_seq
+
+
+# ---------------------------------------------------------------------------
 # Caching
 # ---------------------------------------------------------------------------
 
@@ -220,6 +282,29 @@ class TestCachingSimulator:
         assert cached.hit_rate > 0
         assert cached.misses == 1
         assert cached.cache_size == 1
+
+    def test_lru_eviction(self):
+        base_sim = FixedSimulator(1.0)
+        cached = CachingSimulator(base_sim, max_size=2)
+        idea_a, idea_b, idea_c = ScalarIdea(1.0), ScalarIdea(2.0), ScalarIdea(3.0)
+
+        cached.evaluate(idea_a)
+        cached.evaluate(idea_b)
+        cached.evaluate(idea_a)  # hit: a becomes most recently used
+        cached.evaluate(idea_c)  # evicts b
+        assert cached.cache_size == 2
+        assert base_sim.call_count == 3
+
+        cached.evaluate(idea_b)  # was evicted: real simulation again
+        assert base_sim.call_count == 4
+        cached.evaluate(idea_c)  # still cached
+        assert base_sim.call_count == 4
+
+    def test_invalid_max_size_raises(self):
+        import pytest
+
+        with pytest.raises(ValueError):
+            CachingSimulator(FixedSimulator(1.0), max_size=0)
 
     def test_clear_resets_cache(self):
         base_sim = FixedSimulator(1.0)

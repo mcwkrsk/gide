@@ -1,0 +1,269 @@
+{
+  "budget_evaluations": 150,
+  "runs_per_method": 10,
+  "seed": 42,
+  "mc_runs_per_evaluation": 50,
+  "methods": {
+    "GIDE": {
+      "runs": [
+        {
+          "final_fitness": 3.997,
+          "evaluations_used": 150,
+          "unique_simulations": 127,
+          "feasible": true
+        },
+        {
+          "final_fitness": 4.997,
+          "evaluations_used": 150,
+          "unique_simulations": 116,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 132,
+          "feasible": true
+        },
+        {
+          "final_fitness": 4.997,
+          "evaluations_used": 150,
+          "unique_simulations": 122,
+          "feasible": true
+        },
+        {
+          "final_fitness": 6.997,
+          "evaluations_used": 150,
+          "unique_simulations": 122,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 118,
+          "feasible": true
+        },
+        {
+          "final_fitness": 4.997,
+          "evaluations_used": 150,
+          "unique_simulations": 120,
+          "feasible": true
+        },
+        {
+          "final_fitness": 3.997,
+          "evaluations_used": 150,
+          "unique_simulations": 126,
+          "feasible": true
+        },
+        {
+          "final_fitness": 4.999,
+          "evaluations_used": 150,
+          "unique_simulations": 119,
+          "feasible": true
+        },
+        {
+          "final_fitness": 6.997,
+          "evaluations_used": 150,
+          "unique_simulations": 104,
+          "feasible": true
+        }
+      ],
+      "final_fitnesses": [
+        3.997,
+        4.997,
+        5.997,
+        4.997,
+        6.997,
+        5.997,
+        4.997,
+        3.997,
+        4.999,
+        6.997
+      ],
+      "median_final_fitness": 4.997999999999999,
+      "median_ci95": [
+        4.497,
+        6.497
+      ],
+      "best_final_fitness": 3.997,
+      "feasible_rate": 1.0
+    },
+    "Random Search": {
+      "runs": [
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 150,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 150,
+          "feasible": true
+        },
+        {
+          "final_fitness": 6.997,
+          "evaluations_used": 150,
+          "unique_simulations": 150,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 150,
+          "feasible": true
+        },
+        {
+          "final_fitness": 6.997,
+          "evaluations_used": 150,
+          "unique_simulations": 150,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.999,
+          "evaluations_used": 150,
+          "unique_simulations": 150,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 150,
+          "feasible": true
+        },
+        {
+          "final_fitness": 4.997,
+          "evaluations_used": 150,
+          "unique_simulations": 150,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.999,
+          "evaluations_used": 150,
+          "unique_simulations": 150,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 150,
+          "feasible": true
+        }
+      ],
+      "final_fitnesses": [
+        5.997,
+        5.997,
+        6.997,
+        5.997,
+        6.997,
+        5.999,
+        5.997,
+        4.997,
+        5.999,
+        5.997
+      ],
+      "median_final_fitness": 5.997,
+      "median_ci95": [
+        5.997,
+        6.497999999999999
+      ],
+      "best_final_fitness": 4.997,
+      "feasible_rate": 1.0
+    },
+    "Genetic Algorithm": {
+      "runs": [
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 102,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 104,
+          "feasible": true
+        },
+        {
+          "final_fitness": 4.997,
+          "evaluations_used": 150,
+          "unique_simulations": 100,
+          "feasible": true
+        },
+        {
+          "final_fitness": 4.997,
+          "evaluations_used": 150,
+          "unique_simulations": 102,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 127,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 112,
+          "feasible": true
+        },
+        {
+          "final_fitness": 4.997,
+          "evaluations_used": 150,
+          "unique_simulations": 103,
+          "feasible": true
+        },
+        {
+          "final_fitness": 3.999,
+          "evaluations_used": 150,
+          "unique_simulations": 109,
+          "feasible": true
+        },
+        {
+          "final_fitness": 5.997,
+          "evaluations_used": 150,
+          "unique_simulations": 103,
+          "feasible": true
+        },
+        {
+          "final_fitness": 4.997,
+          "evaluations_used": 150,
+          "unique_simulations": 114,
+          "feasible": true
+        }
+      ],
+      "final_fitnesses": [
+        5.997,
+        5.997,
+        4.997,
+        4.997,
+        5.997,
+        5.997,
+        4.997,
+        3.999,
+        5.997,
+        4.997
+      ],
+      "median_final_fitness": 5.497,
+      "median_ci95": [
+        4.997,
+        5.997
+      ],
+      "best_final_fitness": 3.999,
+      "feasible_rate": 1.0
+    }
+  },
+  "comparisons_vs_gide": {
+    "Random Search": {
+      "u_for_gide": 27.5,
+      "p_value": 0.08651677038827364,
+      "significant_at_0.05": false
+    },
+    "Genetic Algorithm": {
+      "u_for_gide": 49.0,
+      "p_value": 0.9684690548721204,
+      "significant_at_0.05": false
+    }
+  }
+}

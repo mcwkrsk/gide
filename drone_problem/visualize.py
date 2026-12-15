@@ -8,21 +8,23 @@ the simulator's ordering.
 
 from __future__ import annotations
 
-from typing import List, Optional
+import logging
 
 import numpy as np
 
 try:
-    import matplotlib.pyplot as plt
     import matplotlib.patches as mpatches
+    import matplotlib.pyplot as plt
     from matplotlib.animation import FuncAnimation, PillowWriter
 
     HAS_MPL = True
 except ImportError:  # pragma: no cover - matplotlib is optional at runtime
     HAS_MPL = False
 
+logger = logging.getLogger(__name__)
 
-def _drone_colors(idea, survived: List[bool]) -> List[str]:
+
+def _drone_colors(idea, survived: list[bool]) -> list[str]:
     n_scouts = int(idea.params.get("num_scout_drones", 0))
     colors = []
     for i, alive in enumerate(survived):
@@ -33,28 +35,31 @@ def _drone_colors(idea, survived: List[bool]) -> List[str]:
     return colors
 
 
-def animate_trajectory(idea, simulator, save_gif: Optional[str] = None, show: bool = True) -> None:
+def animate_trajectory(idea, simulator, save_gif: str | None = None, show: bool = True) -> None:
     """Animate one simulated run; optionally save it as a GIF."""
     if not HAS_MPL:
-        print("[visualize] matplotlib is not installed; visualisation unavailable.")
+        logger.warning("matplotlib is not installed; visualisation unavailable.")
         return
-    trajectories, survived = simulator.simulate_trajectory(idea)
-    _animate(trajectories, survived, simulator.cfg, idea, save_gif=save_gif, show=show)
+    trajectories, survived, target_positions = simulator.simulate_trajectory_with_target(idea)
+    _animate(
+        trajectories, survived, simulator.cfg, idea,
+        save_gif=save_gif, show=show, target_positions=target_positions,
+    )
 
 
 def plot_static_trajectories(
     idea,
     simulator,
     title: str = "Drone Swarm Trajectories",
-    save_path: Optional[str] = None,
+    save_path: str | None = None,
     show: bool = True,
 ) -> None:
     """Plot all trajectories of one run; optionally save a PNG."""
     if not HAS_MPL:
-        print("[visualize] matplotlib is not installed; visualisation unavailable.")
+        logger.warning("matplotlib is not installed; visualisation unavailable.")
         return
 
-    trajectories, survived = simulator.simulate_trajectory(idea)
+    trajectories, survived, target_positions = simulator.simulate_trajectory_with_target(idea)
     cfg = simulator.cfg
     colors = _drone_colors(idea, survived)
 
@@ -70,9 +75,22 @@ def plot_static_trajectories(
     ax.add_patch(detect_circle)
     ax.add_patch(detect_border)
 
-    target_circle = plt.Circle((0, 0), cfg["TARGET_HIT_RADIUS"], color="#ff8800", alpha=0.9, zorder=5)
+    final_target = target_positions[-1] if target_positions else np.array([0.0, 0.0])
+    if len(target_positions) > 1:
+        tpath = np.array(target_positions)
+        ax.plot(
+            tpath[:, 0], tpath[:, 1], color="#ff8800", alpha=0.5,
+            linestyle="--", linewidth=1.2, label="Target path",
+        )
+    target_circle = plt.Circle(
+        (float(final_target[0]), float(final_target[1])),
+        cfg["TARGET_HIT_RADIUS"], color="#ff8800", alpha=0.9, zorder=5,
+    )
     ax.add_patch(target_circle)
-    ax.plot(0, 0, "x", color="white", markersize=12, zorder=6, markeredgewidth=2)
+    ax.plot(
+        float(final_target[0]), float(final_target[1]), "x", color="white",
+        markersize=12, zorder=6, markeredgewidth=2,
+    )
 
     for i, traj in enumerate(trajectories):
         if not traj:
@@ -115,13 +133,16 @@ def plot_static_trajectories(
     plt.tight_layout()
     if save_path:
         plt.savefig(save_path, dpi=120, bbox_inches="tight", facecolor=fig.get_facecolor())
-        print(f"[visualize] Saved: {save_path}")
+        logger.info("Saved trajectory plot: %s", save_path)
     if show:
         plt.show()
     plt.close()
 
 
-def _animate(trajectories, survived, cfg, idea, save_gif: Optional[str] = None, show: bool = True) -> None:
+def _animate(
+    trajectories, survived, cfg, idea,
+    save_gif: str | None = None, show: bool = True, target_positions=None,
+) -> None:
     """Internal animation builder."""
     max_steps = max(len(t) for t in trajectories) if trajectories else 1
     colors = _drone_colors(idea, survived)
@@ -145,20 +166,20 @@ def _animate(trajectories, survived, cfg, idea, save_gif: Optional[str] = None, 
     ax.add_patch(detect_b)
     target_c = plt.Circle((0, 0), cfg["TARGET_HIT_RADIUS"], color="#ff8800", alpha=0.9, zorder=5)
     ax.add_patch(target_c)
-    ax.plot(0, 0, "x", color="white", markersize=10, zorder=6, markeredgewidth=2)
+    target_cross = ax.plot(0, 0, "x", color="white", markersize=10, zorder=6, markeredgewidth=2)[0]
 
     lines = [ax.plot([], [], color=colors[i], alpha=0.7, linewidth=1.2)[0] for i in range(len(trajectories))]
     dots = [ax.plot([], [], "o", color=colors[i], markersize=7)[0] for i in range(len(trajectories))]
     step_text = ax.text(0.01, 0.97, "", transform=ax.transAxes, color="#aaaaaa", fontsize=9, verticalalignment="top")
 
     def init():
-        for line, dot in zip(lines, dots):
+        for line, dot in zip(lines, dots, strict=True):
             line.set_data([], [])
             dot.set_data([], [])
-        return lines + dots + [step_text]
+        return lines + dots + [step_text, target_cross, target_c]
 
     def update(frame):
-        for line, dot, traj in zip(lines, dots, trajectories):
+        for line, dot, traj in zip(lines, dots, trajectories, strict=True):
             if not traj:
                 continue
             t = min(frame, len(traj) - 1)
@@ -166,14 +187,18 @@ def _animate(trajectories, survived, cfg, idea, save_gif: Optional[str] = None, 
             line.set_data(pts[:, 0], pts[:, 1])
             dot.set_data([pts[-1, 0]], [pts[-1, 1]])
         step_text.set_text(f"Step: {frame}/{max_steps - 1}")
-        return lines + dots + [step_text]
+        if target_positions:
+            tpos = target_positions[min(frame, len(target_positions) - 1)]
+            target_c.set_center((float(tpos[0]), float(tpos[1])))
+            target_cross.set_data([float(tpos[0])], [float(tpos[1])])
+        return lines + dots + [step_text, target_cross, target_c]
 
     ani = FuncAnimation(fig, update, frames=max_steps, init_func=init, blit=True, interval=30)
 
     if save_gif:
         writer = PillowWriter(fps=30)
         ani.save(save_gif, writer=writer)
-        print(f"[visualize] GIF saved: {save_gif}")
+        logger.info("GIF saved: %s", save_gif)
 
     if show:
         plt.show()

@@ -4,13 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gide"
-version = "2.0.0"
+version = "2.1.0"
 description = "GIDE (Greedy Idea Deepening Evolution) applied to drone-swarm tactic optimisation"
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
 dependencies = [
     "numpy>=1.24",
 ]
+
+[project.scripts]
+gide-run = "experiments.run_gide:main"
+gide-compare = "experiments.compare_methods:run_comparison"
+gide-plot = "experiments.plot_results:main"
 
 [project.optional-dependencies]
 # Plotting of trajectories/convergence curves (experiments and visualize).
@@ -19,6 +25,10 @@ visualize = [
 ]
 dev = [
     "pytest>=7.4",
+    "pytest-cov>=4.0",
+    "ruff>=0.4",
+    "mypy>=1.8",
+    "build>=1.0",
     "matplotlib>=3.7",
 ]
 
@@ -28,3 +38,25 @@ include = ["gide*", "drone_problem*", "experiments*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+# The repository root folder is also named "gide"; package bases are the
+# directories containing __init__.py, not the checkout path.
+explicit_package_bases = true
+
+[tool.coverage.run]
+source = ["gide", "drone_problem", "experiments"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90

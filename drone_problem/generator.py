@@ -9,9 +9,9 @@ point inward instead of clipping to the current value).
 from __future__ import annotations
 
 import random
-from typing import Any, Dict, Optional
+from typing import Any, cast
 
-from gide.interfaces import IdeaGenerator
+from gide.interfaces import Idea, IdeaGenerator
 
 from .config import PARAM_RANGES
 from .idea import DroneIdea
@@ -32,17 +32,17 @@ class DroneIdeaGenerator(IdeaGenerator):
 
     def __init__(
         self,
-        param_ranges: Optional[Dict[str, Any]] = None,
+        param_ranges: dict[str, Any] | None = None,
         improvement_step_fraction: float = 0.08,
         multi_param_probability: float = 0.15,
-        rng: Optional[random.Random] = None,
+        rng: random.Random | None = None,
     ) -> None:
-        self.param_ranges: Dict[str, Any] = param_ranges or PARAM_RANGES
+        self.param_ranges: dict[str, Any] = param_ranges or PARAM_RANGES
         self.improvement_step_fraction = improvement_step_fraction
         self.multi_param_probability = multi_param_probability
         self._rng = rng if rng is not None else random.Random()
 
-        self._param_types: Dict[str, str] = {}
+        self._param_types: dict[str, str] = {}
         for name, spec in self.param_ranges.items():
             if isinstance(spec, list):
                 self._param_types[name] = "categorical"
@@ -57,30 +57,36 @@ class DroneIdeaGenerator(IdeaGenerator):
         """Sample a tactic uniformly from the whole parameter space."""
         return DroneIdea({name: self._sample_random(name) for name in self.param_ranges})
 
-    def generate_improvement(self, parent: DroneIdea) -> DroneIdea:
+    def generate_improvement(self, parent: Idea) -> DroneIdea:
         """Change one parameter by a small step (a second one sometimes)."""
-        child = parent.clone()
+        drone_parent = cast(DroneIdea, parent)
+        child = drone_parent.clone()
         names = list(self.param_ranges.keys())
         first = self._rng.choice(names)
-        child.params[first] = self._small_step(first, parent.params[first])
+        child.params[first] = self._small_step(first, drone_parent.params[first])
         if self._rng.random() < self.multi_param_probability and len(names) > 1:
             second = self._rng.choice([n for n in names if n != first])
-            child.params[second] = self._small_step(second, parent.params[second])
+            child.params[second] = self._small_step(second, drone_parent.params[second])
         return child
 
-    def generate_random_mutation(self, parent: DroneIdea) -> DroneIdea:
+    def generate_random_mutation(self, parent: Idea) -> DroneIdea:
         """Strong perturbation: full resample or one maximal change."""
         if self._rng.random() < 0.5:
             return self.generate_initial()
-        child = parent.clone()
+        drone_parent = cast(DroneIdea, parent)
+        child = drone_parent.clone()
         name = self._rng.choice(list(self.param_ranges.keys()))
         # Resample until the value actually changes (bounded attempts).
         for _ in range(10):
             value = self._sample_random(name)
-            if value != parent.params[name]:
+            if value != drone_parent.params[name]:
                 break
         child.params[name] = value
         return child
+
+    def idea_from_dict(self, data: dict[str, Any]) -> DroneIdea:
+        """Rebuild a tactic from its ``to_dict`` representation."""
+        return DroneIdea(dict(data))
 
     def crossover(self, parent_a: DroneIdea, parent_b: DroneIdea) -> DroneIdea:
         """Uniform crossover: each parameter taken from either parent."""

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Dict, Optional
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -29,20 +29,20 @@ class EvaluationResult:
     """
 
     fitness: float
-    feasible: Optional[bool] = None
-    metrics: Dict[str, Any] = field(default_factory=dict)
+    feasible: bool | None = None
+    metrics: dict[str, Any] = field(default_factory=dict)
 
 
 class Idea(ABC):
     """A candidate solution: one point in the search space."""
 
     @abstractmethod
-    def clone(self) -> "Idea":
+    def clone(self) -> Idea:
         """Return a deep copy of this idea."""
         ...
 
     @abstractmethod
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serialisable representation of this idea."""
         ...
 
@@ -62,30 +62,42 @@ class IdeaGenerator(ABC):
     """
 
     @abstractmethod
-    def generate_initial(self) -> "Idea":
+    def generate_initial(self) -> Idea:
         """Generate a random initial idea."""
         ...
 
     @abstractmethod
-    def generate_improvement(self, parent: "Idea") -> "Idea":
+    def generate_improvement(self, parent: Idea) -> Idea:
         """Generate a small local modification of ``parent``."""
         ...
 
     @abstractmethod
-    def generate_random_mutation(self, parent: "Idea") -> "Idea":
+    def generate_random_mutation(self, parent: Idea) -> Idea:
         """Generate a strongly perturbed version of ``parent``."""
         ...
+
+    def idea_from_dict(self, data: dict[str, Any]) -> Idea:
+        """Reconstruct an idea from :meth:`Idea.to_dict` output.
+
+        Only required for checkpoint/resume support.  Generators that do
+        not implement it raise ``NotImplementedError`` when a checkpoint
+        is loaded.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not implement idea_from_dict(); "
+            "checkpoint resume is unavailable for this generator"
+        )
 
 
 class Simulator(ABC):
     """Scores ideas.  ``evaluate`` returns a single ranking scalar."""
 
     @abstractmethod
-    def evaluate(self, idea: "Idea") -> float:
+    def evaluate(self, idea: Idea) -> float:
         """Return the fitness of ``idea`` (lower is better by default)."""
         ...
 
-    def evaluate_detailed(self, idea: "Idea") -> EvaluationResult:
+    def evaluate_detailed(self, idea: Idea) -> EvaluationResult:
         """Return the fitness together with feasibility and metrics.
 
         The default implementation wraps :meth:`evaluate`; simulators that

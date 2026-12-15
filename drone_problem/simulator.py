@@ -1,22 +1,31 @@
 """Monte Carlo air-defence simulator for drone-swarm tactics.
 
-Model (2D field, target at the origin):
+Model (2D field, target starts at the origin):
 
-* Every drone starts on a circle around the target and flies straight at
-  it.  Start angles/radii follow the tactic: ``scout_formation`` arranges
-  the scouts, ``attack_pattern`` arranges wave timing and approach axes
-  of the attackers (see :meth:`DroneSimulator._start_layout`).
+* Every drone starts on a circle around the target and homes at it.
+  Start angles/radii follow the tactic: ``scout_formation`` arranges the
+  scouts, ``attack_pattern`` arranges wave timing and approach axes of
+  the attackers (see :meth:`DroneSimulator._start_layout`).
 * Only attackers carry a warhead.  Scouts jam the air defence: while a
   scout is alive inside the detection zone it multiplies the intercept
   probability by ``SCOUT_JAM_PER_SCOUT`` (bounded below).
-* The air defence has ``AD_CHANNELS`` simultaneous engagement channels
-  per step.  It picks targets uniformly among the drones in the zone,
-  plus ``DECOY_COUNT`` phantom tracks when decoys are used, so decoys and
-  saturated (simultaneous) arrivals dilute its fire.  A targeted drone is
-  destroyed with probability ``base * altitude_mod * evasion_mod * jam``.
-* Reaching the target is not automatic victory: terminal accuracy drops
-  when the approach speed exceeds ``TERMINAL_SPEED_THRESHOLD``.  A miss
-  expends the attacker; the run continues with the remaining drones.
+* Air defence is sectorised into four quadrants.  Each sector can run
+  ``AD_CHANNELS_PER_SECTOR`` simultaneous engagements per step, picking
+  targets uniformly among the drones in its sector inside the zone, plus
+  a sector share of ``DECOY_COUNT`` phantom tracks when decoys are used.
+  Concentrating arrivals in one sector/wave therefore saturates fewer
+  channels than spreading them over sectors and waves.  Every engagement
+  (including shots wasted on decoys) consumes one interceptor from the
+  finite ``INTERCEPTOR_STOCK``; an empty stock disarms the defence.
+* Altitude is a trade-off: the low band is hardest to intercept
+  (modifier 0.6) but terrain/turbulence degrades terminal accuracy
+  (factor 0.9).  Mid/high bands keep full terminal accuracy.
+* Each run redraws wind (up to ``WIND_MAX_SPEED``) and target velocity
+  (up to ``TARGET_SPEED_MAX``).  Both shift per-drone closing speeds and
+  the recorded paths, and reduce terminal accuracy.  Reaching the target
+  is not automatic victory: terminal accuracy also drops when the
+  approach speed exceeds ``TERMINAL_SPEED_THRESHOLD``.  A miss expends
+  the attacker; the run continues with the remaining drones.
 
 Scoring: a tactic costs ``total_drones`` and is feasible when the Monte
 Carlo hit probability reaches ``SUCCESS_THRESHOLD``.  The scalar fitness
@@ -31,11 +40,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Dict, List, Optional, Tuple
+import math
+from typing import cast
 
 import numpy as np
 
-from gide.interfaces import EvaluationResult, Simulator
+from gide.interfaces import EvaluationResult, Idea, Simulator
 
 from .config import SIM_CONFIG
 from .idea import DroneIdea
@@ -50,11 +60,11 @@ class DroneSimulator(Simulator):
         seed: Base seed for the order-independent per-evaluation streams.
     """
 
-    def __init__(self, config: Optional[Dict] = None, seed: int = 42) -> None:
-        self.cfg: Dict = dict(config) if config is not None else dict(SIM_CONFIG)
+    def __init__(self, config: dict | None = None, seed: int = 42) -> None:
+        self.cfg: dict = dict(config) if config is not None else dict(SIM_CONFIG)
         self.seed = int(seed)
-        self._evasion_mods: Dict[str, float] = self.cfg["EVASION_MODIFIERS"]
-        self._altitude_mods: Dict[str, float] = self.cfg["ALTITUDE_MODIFIERS"]
+        self._evasion_mods: dict[str, float] = self.cfg["EVASION_MODIFIERS"]
+        self._altitude_mods: dict[str, float] = self.cfg["ALTITUDE_MODIFIERS"]
         fingerprint_payload = json.dumps(self.cfg, sort_keys=True, default=str)
         self._config_fingerprint = hashlib.sha256(fingerprint_payload.encode()).hexdigest()
 
@@ -66,11 +76,11 @@ class DroneSimulator(Simulator):
         return self._config_fingerprint
 
     @property
-    def params(self) -> Dict:
+    def params(self) -> dict:
         """Legacy alias for the configuration mapping."""
         return self.cfg
 
-    def effective_signature(self, idea: DroneIdea) -> Dict:
+    def effective_signature(self, idea: DroneIdea) -> dict:
         """Simulator-relevant reduction of a tactic.
 
         Altitude influences the simulation only through its band, so the
@@ -84,12 +94,13 @@ class DroneSimulator(Simulator):
 
     # -- Simulator interface --------------------------------------------------
 
-    def evaluate(self, idea: DroneIdea) -> float:
+    def evaluate(self, idea: Idea) -> float:
         """Return the scalar fitness (see :meth:`fitness_from_probability`)."""
         return self.evaluate_detailed(idea).fitness
 
-    def evaluate_detailed(self, idea: DroneIdea) -> EvaluationResult:
+    def evaluate_detailed(self, idea: Idea) -> EvaluationResult:
         """Estimate the hit probability and encode the scalar fitness."""
+        idea = cast(DroneIdea, idea)
         n_runs = int(self.cfg["NUM_MONTE_CARLO_RUNS"])
         hit_probability = self.compute_hit_probability(idea, n_runs=n_runs)
         total = idea.total_drones
@@ -104,11 +115,18 @@ class DroneSimulator(Simulator):
                 "scout_count": idea.scout_count,
                 "monte_carlo_runs": n_runs,
                 "base_intercept_probability": self._base_intercept_prob(idea),
+                "ad_channels_per_sector": self._channels_per_sector(),
+                "interceptor_stock": int(self.cfg.get("INTERCEPTOR_STOCK", 0)),
             },
         )
 
+    def _channels_per_sector(self) -> int:
+        if "AD_CHANNELS_PER_SECTOR" in self.cfg:
+            return int(self.cfg["AD_CHANNELS_PER_SECTOR"])
+        return int(self.cfg.get("AD_CHANNELS", 3))
+
     @staticmethod
-    def fitness_from_probability(hit_probability: float, total_drones: int, cfg: Optional[Dict] = None) -> float:
+    def fitness_from_probability(hit_probability: float, total_drones: int, cfg: dict | None = None) -> float:
         """Encode (feasibility, cost, margin) into one minimisation scalar.
 
         Feasible ideas always rank below infeasible ones.  Among feasible
@@ -140,7 +158,7 @@ class DroneSimulator(Simulator):
 
     # -- Monte Carlo estimation ------------------------------------------------
 
-    def compute_hit_probability(self, idea: DroneIdea, n_runs: Optional[int] = None) -> float:
+    def compute_hit_probability(self, idea: DroneIdea, n_runs: int | None = None) -> float:
         """Estimate P(at least one attacker destroys the target)."""
         runs = int(n_runs) if n_runs is not None else int(self.cfg["NUM_MONTE_CARLO_RUNS"])
         rng = self._derive_rng(idea, salt="evaluation")
@@ -148,7 +166,7 @@ class DroneSimulator(Simulator):
         successes = sum(1 for _ in range(runs) if self._simulate_once(idea, intercept_prob, rng))
         return successes / runs if runs > 0 else 0.0
 
-    def simulate_trajectory(self, idea: DroneIdea) -> Tuple[List[List[np.ndarray]], List[bool]]:
+    def simulate_trajectory(self, idea: DroneIdea) -> tuple[list[list[np.ndarray]], list[bool]]:
         """Run one illustrative simulation and return trajectories.
 
         Returns:
@@ -156,6 +174,17 @@ class DroneSimulator(Simulator):
             list of positions of drone *i* (scouts first, then attackers)
             and ``survived[i]`` tells whether it was still flying when
             the run ended.
+        """
+        trajectories, survived, _ = self.simulate_trajectory_with_target(idea)
+        return trajectories, survived
+
+    def simulate_trajectory_with_target(
+        self, idea: DroneIdea
+    ) -> tuple[list[list[np.ndarray]], list[bool], list[np.ndarray]]:
+        """Like :meth:`simulate_trajectory`, plus the target path.
+
+        The third return value holds one target position per recorded
+        step (starting at the origin), for animated visualisation.
         """
         rng = self._derive_rng(idea, salt="trajectory")
         return self._simulate_once(idea, self._base_intercept_prob(idea), rng, record_traj=True)
@@ -190,12 +219,20 @@ class DroneSimulator(Simulator):
         return self._base_intercept_prob(idea)
 
     def _terminal_hit_probability(self, idea: DroneIdea) -> float:
-        """Probability that an attacker reaching the target destroys it."""
+        """Probability that an attacker reaching the target destroys it.
+
+        Combines the approach-speed penalty with the altitude-band factor
+        (low altitude: harder to intercept, worse terminal accuracy).
+        Wind/target motion factors are applied per run in the loop.
+        """
         speed = float(idea.params["approach_speed"])
         threshold = float(self.cfg["TERMINAL_SPEED_THRESHOLD"])
         penalty = float(self.cfg["TERMINAL_PENALTY_PER_MPS"])
         floor = float(self.cfg["TERMINAL_MIN_PROB"])
-        return max(floor, min(1.0, 1.0 - max(0.0, speed - threshold) * penalty))
+        factors = self.cfg.get("TERMINAL_ALTITUDE_FACTORS", {})
+        alt_factor = float(factors.get(self._get_altitude_band(float(idea.params["altitude"])), 1.0))
+        prob = (1.0 - max(0.0, speed - threshold) * penalty) * alt_factor
+        return max(floor, min(1.0, prob))
 
     def _get_altitude_band(self, altitude: float) -> str:
         """Return the altitude band containing ``altitude`` (default mid)."""
@@ -205,17 +242,23 @@ class DroneSimulator(Simulator):
                 return band
         return "mid"
 
+    @staticmethod
+    def _sector_for_angle(angle: float) -> int:
+        """Quadrant index (0..3) for a heading angle in radians."""
+        return min(3, int((angle % (2.0 * math.pi)) // (math.pi / 2.0)))
+
     # -- Start layout -------------------------------------------------------------
 
     def _start_layout(
         self, idea: DroneIdea, rng: np.random.Generator
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Compute start positions from formation/pattern choices.
 
-        Returns ``(positions, unit_directions, radii, is_attacker)`` with
-        scouts first.  Angles set the approach axes (visible in plots);
-        radii set wave timing, which interacts with the limited number
-        of air-defence channels.
+        Returns ``(positions, unit_directions, radii, is_attacker, angles)``
+        with scouts first.  Angles set the approach sectors; radii set
+        wave timing, which interacts with the per-sector channel limit.
+        Sector centres are at π/4 + k·π/2 so concentrated waves fall
+        inside a single quadrant.
         """
         params = idea.params
         start_r = float(self.cfg["START_RADIUS"])
@@ -223,8 +266,8 @@ class DroneSimulator(Simulator):
         n_attackers = idea.attacker_count
 
         # --- Scouts -------------------------------------------------------
-        scout_angles = np.zeros(n_scouts)
-        scout_radii = np.full(n_scouts, start_r)
+        scout_angles: np.ndarray = np.zeros(n_scouts)
+        scout_radii: np.ndarray = np.full(n_scouts, start_r)
         formation = params.get("scout_formation", "line")
         if n_scouts:
             base_angle = 2.0
@@ -242,8 +285,8 @@ class DroneSimulator(Simulator):
                 scout_angles = base_angle + offsets
 
         # --- Attackers -------------------------------------------------------
-        attacker_angles = np.zeros(n_attackers)
-        attacker_radii = np.full(n_attackers, start_r)
+        attacker_angles: np.ndarray = np.zeros(n_attackers)
+        attacker_radii: np.ndarray = np.full(n_attackers, start_r)
         pattern = params.get("attack_pattern", "frontal")
         if n_attackers:
             if pattern == "flank":
@@ -257,21 +300,21 @@ class DroneSimulator(Simulator):
                         attacker_angles[i] = 1.1 + rng.uniform(-0.16, 0.16)
                         attacker_radii[i] = start_r + 20.0
             elif pattern == "pincer":
-                # Two simultaneous axes; the second wave is slightly delayed.
+                # Two opposite sector centres; second wave slightly delayed.
                 for i in range(n_attackers):
                     if i % 2 == 0:
-                        attacker_angles[i] = rng.uniform(-0.05, 0.05)
+                        attacker_angles[i] = np.pi / 4 + rng.uniform(-0.05, 0.05)
                         attacker_radii[i] = start_r
                     else:
-                        attacker_angles[i] = np.pi + rng.uniform(-0.05, 0.05)
+                        attacker_angles[i] = 5 * np.pi / 4 + rng.uniform(-0.05, 0.05)
                         attacker_radii[i] = start_r + 10.0
             elif pattern == "swarm":
                 # Evenly spread axes in four staggered waves.
                 for i in range(n_attackers):
                     attacker_angles[i] = 2.0 * np.pi * i / n_attackers + rng.uniform(-0.04, 0.04)
                     attacker_radii[i] = start_r + (i % 4) * 12.0
-            else:  # "frontal" (and fallback): one simultaneous wave on one axis.
-                attacker_angles = rng.uniform(-0.04, 0.04, n_attackers)
+            else:  # "frontal" (and fallback): one simultaneous wave, one sector.
+                attacker_angles = np.pi / 4 + rng.uniform(-0.04, 0.04, n_attackers)
                 attacker_radii = np.full(n_attackers, start_r)
 
         angles = np.concatenate([scout_angles, attacker_angles])
@@ -283,7 +326,7 @@ class DroneSimulator(Simulator):
             is_attacker[n_scouts:] = True
         positions = np.column_stack([radii * np.cos(angles), radii * np.sin(angles)])
         directions = np.column_stack([np.cos(angles), np.sin(angles)])
-        return positions, directions, radii, is_attacker
+        return positions, directions, radii, is_attacker, angles
 
     # -- One Monte Carlo run -------------------------------------------------------
 
@@ -297,78 +340,137 @@ class DroneSimulator(Simulator):
         """Run a single engagement.
 
         Returns ``True`` when an attacker destroys the target.  With
-        ``record_traj=True`` returns ``(trajectories, alive_flags)``.
+        ``record_traj=True`` returns ``(trajectories, alive_flags,
+        target_positions)``.  The loop is scalar (plain lists) because
+        swarms are tiny; this keeps Monte Carlo estimation fast enough
+        for the optimiser's evaluation budgets.
         """
         params = idea.params
         speed = float(params["approach_speed"])
         dt = float(self.cfg["DT"])
-        step_len = speed * dt
         target_r = float(self.cfg["TARGET_HIT_RADIUS"])
         detect_r = float(self.cfg["DETECTION_RADIUS"])
         max_steps = int(self.cfg["SIMULATION_STEPS"])
-        channels = int(self.cfg.get("AD_CHANNELS", 3))
+        channels = self._channels_per_sector()
         decoy_count = int(self.cfg.get("DECOY_COUNT", 0)) if params.get("use_decoy") else 0
         jam_per_scout = float(self.cfg.get("SCOUT_JAM_PER_SCOUT", 1.0))
         jam_min = float(self.cfg.get("SCOUT_JAM_MIN_FACTOR", 0.0))
-        terminal_prob = self._terminal_hit_probability(idea)
+        stock = int(self.cfg.get("INTERCEPTOR_STOCK", 10**9))
 
-        positions, directions, distances, is_attacker = self._start_layout(idea, rng)
-        distances = distances.astype(float).copy()
-        num_drones = len(distances)
-        alive = np.ones(num_drones, dtype=bool)
+        positions, directions, radii, is_attacker_np, angles = self._start_layout(idea, rng)
+        num_drones = len(radii)
+        is_attacker = [bool(v) for v in is_attacker_np.tolist()]
 
-        trajectories: List[List[np.ndarray]] = [[] for _ in range(num_drones)]
+        # Per-run wind and target motion (reduced-order homing model).
+        wind_max = float(self.cfg.get("WIND_MAX_SPEED", 0.0))
+        wind_mag = float(rng.uniform(0.0, wind_max)) if wind_max > 0 else 0.0
+        wind_ang = float(rng.uniform(0.0, 2.0 * math.pi)) if wind_max > 0 else 0.0
+        wx, wy = wind_mag * math.cos(wind_ang), wind_mag * math.sin(wind_ang)
+        target_max = float(self.cfg.get("TARGET_SPEED_MAX", 0.0))
+        target_mag = float(rng.uniform(0.0, target_max)) if target_max > 0 else 0.0
+        target_ang = float(rng.uniform(0.0, 2.0 * math.pi)) if target_max > 0 else 0.0
+        tvx, tvy = target_mag * math.cos(target_ang), target_mag * math.sin(target_ang)
+        wind_factor = max(0.5, 1.0 - wind_mag * float(self.cfg.get("WIND_TERMINAL_PENALTY", 0.0)))
+        target_factor = max(0.5, 1.0 - target_mag * float(self.cfg.get("TARGET_TERMINAL_PENALTY", 0.0)))
+        terminal_prob = min(1.0, self._terminal_hit_probability(idea) * wind_factor * target_factor)
+        drift_factor = float(self.cfg.get("WIND_DRIFT_FACTOR", 0.5))
+
+        dirs = [(float(x), float(y)) for x, y in directions.tolist()]
+        dist = [float(v) for v in radii.tolist()]
+        start_radii = list(dist)
+        sectors = [self._sector_for_angle(float(a)) for a in angles.tolist()]
+        closing: list[float] = []
+        wind_perp: list[float] = []
+        for dx, dy in dirs:
+            closing_rate = speed - (wx * dx + wy * dy) + (tvx * dx + tvy * dy)
+            closing.append(max(0.5, closing_rate))
+            wind_perp.append(wx * (-dy) + wy * dx)
+
+        alive = [True] * num_drones
+        trajectories: list[list[np.ndarray]] = [[] for _ in range(num_drones)]
+        target_positions: list[np.ndarray] = []
         if record_traj:
             for i in range(num_drones):
                 trajectories[i].append(positions[i].copy())
+            target_positions.append(np.array([0.0, 0.0]))
 
         def finish(success: bool):
             if record_traj:
-                return trajectories, alive.tolist()
+                return trajectories, list(alive), target_positions
             return success
 
-        if num_drones == 0 or not is_attacker.any():
+        if num_drones == 0 or not any(is_attacker):
             return finish(False)
 
-        for _ in range(max_steps):
-            if not alive[is_attacker].any():
+        for step in range(1, max_steps + 1):
+            if not any(alive[i] for i in range(num_drones) if is_attacker[i]):
                 break
+            elapsed = step * dt
 
-            # Move every live drone straight towards the target.  Each
-            # drone keeps its initial heading ray, so its distance to the
-            # target decreases by exactly ``step_len`` per step.
-            distances[alive] = np.maximum(0.0, distances[alive] - step_len)
+            for i in range(num_drones):
+                if alive[i]:
+                    dist[i] = max(0.0, dist[i] - closing[i] * dt)
 
             if record_traj:
-                current = directions * distances[:, None]
+                tx, ty = tvx * elapsed, tvy * elapsed
+                target_positions.append(np.array([tx, ty]))
                 for i in range(num_drones):
-                    if alive[i]:
-                        trajectories[i].append(current[i].copy())
+                    if not alive[i]:
+                        continue
+                    dx, dy = dirs[i]
+                    blend = 1.0 - dist[i] / start_radii[i] if start_radii[i] > 0 else 1.0
+                    if start_radii[i] > 0:
+                        ratio = dist[i] / start_radii[i]
+                        lateral = wind_perp[i] * elapsed * drift_factor * ratio
+                    else:
+                        lateral = 0.0
+                    px = dx * dist[i] + tx * blend + (-dy) * lateral
+                    py = dy * dist[i] + ty * blend + dx * lateral
+                    trajectories[i].append(np.array([px, py]))
 
             # Terminal phase: attackers reaching the target may hit it.
-            reached = alive & (distances < target_r)
-            if reached.any():
-                for idx in np.flatnonzero(reached):
-                    if is_attacker[idx] and rng.random() < terminal_prob:
-                        return finish(True)
-                alive[reached] = False  # expended / passed the target
+            reached = [i for i in range(num_drones) if alive[i] and dist[i] < target_r]
+            if reached:
+                hit = False
+                for idx in reached:
+                    if is_attacker[idx] and float(rng.random()) < terminal_prob:
+                        hit = True
+                        break
+                if hit:
+                    return finish(True)
+                for idx in reached:
+                    alive[idx] = False  # expended / passed the target
 
-            # Air defence: limited channels, decoy dilution, scout jamming.
-            in_zone = alive & (distances < detect_r)
-            if in_zone.any():
-                in_zone_idx = np.flatnonzero(in_zone)
-                pool_size = len(in_zone_idx) + decoy_count
-                n_targets = min(channels, pool_size)
-                if n_targets > 0:
-                    chosen_pool = rng.choice(pool_size, size=n_targets, replace=False)
-                    chosen = [int(in_zone_idx[p]) for p in chosen_pool if p < len(in_zone_idx)]
-                    if chosen:
-                        scouts_in_zone = int((in_zone & ~is_attacker).sum())
-                        jam = max(jam_min, jam_per_scout**scouts_in_zone)
-                        p_step = min(1.0, intercept_prob * jam)
-                        rolls = rng.random(len(chosen))
-                        for drone_idx, roll in zip(chosen, rolls):
-                            if roll < p_step:
-                                alive[drone_idx] = False
+            # Air defence: sector channels, decoy dilution, jamming, stock.
+            if stock <= 0:
+                continue
+            in_zone = [i for i in range(num_drones) if alive[i] and dist[i] < detect_r]
+            if not in_zone:
+                continue
+            scouts_in_zone = sum(1 for i in in_zone if not is_attacker[i])
+            jam = max(jam_min, jam_per_scout**scouts_in_zone)
+            p_step = min(1.0, intercept_prob * jam)
+            by_sector: dict[int, list[int]] = {}
+            for i in in_zone:
+                by_sector.setdefault(sectors[i], []).append(i)
+            occupied = sorted(by_sector)
+            for sector_pos, sector in enumerate(occupied):
+                if stock <= 0:
+                    break
+                idxs = by_sector[sector]
+                if decoy_count and occupied:
+                    decoys_here = decoy_count // len(occupied) + (1 if sector_pos < decoy_count % len(occupied) else 0)
+                else:
+                    decoys_here = 0
+                pool_size = len(idxs) + decoys_here
+                n_targets = min(channels, pool_size, stock)
+                if n_targets <= 0:
+                    continue
+                priorities = [float(rng.random()) for _ in range(pool_size)]
+                chosen = sorted(range(pool_size), key=priorities.__getitem__)[:n_targets]
+                stock -= n_targets
+                for pool_pos in chosen:
+                    if pool_pos < len(idxs) and float(rng.random()) < p_step:
+                        alive[idxs[pool_pos]] = False
 
         return finish(False)

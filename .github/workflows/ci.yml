@@ -17,5 +17,17 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install package with development extras
         run: pip install -e ".[dev]"
-      - name: Run tests
-        run: pytest -q
+      - name: Lint with ruff
+        run: ruff check .
+      - name: Type-check with mypy
+        run: mypy gide drone_problem experiments
+      - name: Run tests with coverage
+        run: pytest --cov -q
+      - name: Build distributions
+        run: python -m build
+      - name: Smoke-test the wheel entry points
+        run: |
+          pip install dist/*.whl
+          gide-run --help
+          gide-compare --help
+          gide-plot --help

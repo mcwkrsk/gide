@@ -11,9 +11,9 @@ must have a causal effect in the simulator; unused parameters would turn
 the search into noise fitting (see docs/ARCHITECTURE.md).
 """
 
-from typing import Any, Dict
+from typing import Any
 
-PARAM_RANGES: Dict[str, Any] = {
+PARAM_RANGES: dict[str, Any] = {
     # Scout group (recon/electronic-warfare drones, carry no warhead).
     "num_scout_drones": (1, 4),
     "scout_formation": ["line", "wedge", "random"],
@@ -28,7 +28,7 @@ PARAM_RANGES: Dict[str, Any] = {
     "use_decoy": [False, True],
 }
 
-SIM_CONFIG: Dict[str, Any] = {
+SIM_CONFIG: dict[str, Any] = {
     # Field geometry.
     "START_RADIUS": 200.0,        # nominal start radius from the target (m)
     "TARGET_HIT_RADIUS": 5.0,     # terminal radius around the target (m)
@@ -37,7 +37,24 @@ SIM_CONFIG: Dict[str, Any] = {
     # Air defence.
     "DETECTION_RADIUS": 80.0,     # engagement zone radius (m)
     "BASE_INTERCEPT_PROB": 0.12,  # intercept probability per engagement
-    "AD_CHANNELS": 3,             # max simultaneous engagements per step
+    # Air defence is sectorised into four quadrants; each sector can run
+    # this many simultaneous engagements per step.  AD_CHANNELS is kept
+    # as a legacy fallback for older configuration files.
+    "AD_CHANNELS_PER_SECTOR": 2,
+    "AD_CHANNELS": 3,
+    # Finite interceptor inventory per run: every engagement (including
+    # shots wasted on decoys) consumes one interceptor.
+    "INTERCEPTOR_STOCK": 80,
+    # Wind, redrawn per run: magnitude up to WIND_MAX_SPEED (m/s) from a
+    # random direction.  It shifts closing speeds, bends recorded paths,
+    # and reduces terminal accuracy.
+    "WIND_MAX_SPEED": 3.0,
+    "WIND_TERMINAL_PENALTY": 0.02,   # per (m/s) of wind magnitude
+    "WIND_DRIFT_FACTOR": 0.5,        # homing correction factor for paths
+    # Moving target, redrawn per run: velocity magnitude up to
+    # TARGET_SPEED_MAX (m/s) from a random direction.
+    "TARGET_SPEED_MAX": 2.0,
+    "TARGET_TERMINAL_PENALTY": 0.03,  # per (m/s) of target speed
     # Static modifiers of the per-engagement intercept probability.
     # Altitude matters only through these bands: values inside a band are
     # equivalent for the simulator (and share cache entries).
@@ -59,6 +76,9 @@ SIM_CONFIG: Dict[str, Any] = {
     "TERMINAL_SPEED_THRESHOLD": 22.0,
     "TERMINAL_PENALTY_PER_MPS": 0.02,
     "TERMINAL_MIN_PROB": 0.50,
+    # Altitude trade-off at the terminal phase: the low band is hardest
+    # to intercept but terrain/turbulence degrades terminal accuracy.
+    "TERMINAL_ALTITUDE_FACTORS": {"low": 0.90, "mid": 1.0, "high": 1.0},
     # Estimation and fitness encoding.
     "NUM_MONTE_CARLO_RUNS": 200,
     "SUCCESS_THRESHOLD": 0.95,

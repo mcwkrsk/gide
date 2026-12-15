@@ -6,10 +6,10 @@ import random
 import numpy as np
 import pytest
 
-from gide import CachingSimulator
-from drone_problem import DroneSimulator, DroneIdeaGenerator
-from drone_problem.idea import DroneIdea
+from drone_problem import DroneIdeaGenerator, DroneSimulator
 from drone_problem.config import SIM_CONFIG
+from drone_problem.idea import DroneIdea
+from gide import CachingSimulator
 
 
 def make_idea(**overrides) -> DroneIdea:
@@ -152,10 +152,41 @@ class TestDroneSimulator:
         assert ab == ba
 
     def test_terminal_accuracy_drops_at_high_speed(self, simulator):
-        slow = simulator._terminal_hit_probability(make_idea(approach_speed=22.0))
-        fast = simulator._terminal_hit_probability(make_idea(approach_speed=30.0))
+        slow = simulator._terminal_hit_probability(make_idea(altitude=60.0, approach_speed=22.0))
+        fast = simulator._terminal_hit_probability(make_idea(altitude=60.0, approach_speed=30.0))
         assert slow == 1.0
         assert fast < slow
+
+    def test_low_altitude_terminal_tradeoff(self, simulator):
+        low = simulator._terminal_hit_probability(make_idea(altitude=35.0, approach_speed=20.0))
+        mid = simulator._terminal_hit_probability(make_idea(altitude=60.0, approach_speed=20.0))
+        # Low altitude: harder to intercept (checked elsewhere) but worse
+        # terminal accuracy; mid altitude keeps full terminal accuracy.
+        assert low == pytest.approx(0.9)
+        assert mid == 1.0
+
+    def test_empty_interceptor_stock_disarms_defence(self):
+        weak = make_idea(
+            num_scout_drones=1, attack_drones=2, altitude=90.0,
+            approach_speed=15.0, evasion_maneuver="none", use_decoy=False,
+            attack_pattern="frontal",
+        )
+        armed = make_simulator(seed=3, runs=200)
+        disarmed = make_simulator(seed=3, runs=200, INTERCEPTOR_STOCK=0)
+        assert disarmed.compute_hit_probability(weak) > (
+            armed.compute_hit_probability(weak) + 0.5
+        )
+
+    def test_moving_target_path_actually_moves(self):
+        idea = make_idea(attack_pattern="frontal", attack_drones=4, num_scout_drones=1)
+        sim = make_simulator(seed=1)
+        _, _, target_path = sim.simulate_trajectory_with_target(idea)
+        assert len(target_path) > 2
+        assert max(float(np.linalg.norm(p)) for p in target_path) > 1e-6
+
+        still_sim = make_simulator(seed=1, WIND_MAX_SPEED=0.0, TARGET_SPEED_MAX=0.0)
+        _, _, still_path = still_sim.simulate_trajectory_with_target(idea)
+        assert max(float(np.linalg.norm(p)) for p in still_path) == 0.0
 
     def test_trajectory_structure(self, simulator):
         idea = make_idea(attack_drones=3, num_scout_drones=1)
@@ -194,8 +225,8 @@ class TestStartLayout:
     def test_swarm_waves_are_more_staggered_than_frontal(self, simulator):
         frontal = make_idea(attack_pattern="frontal", attack_drones=8, num_scout_drones=1)
         swarm = make_idea(attack_pattern="swarm", attack_drones=8, num_scout_drones=1)
-        _, _, radii_frontal, _ = simulator._start_layout(frontal, np.random.default_rng(0))
-        _, _, radii_swarm, _ = simulator._start_layout(swarm, np.random.default_rng(0))
+        _, _, radii_frontal, _, _ = simulator._start_layout(frontal, np.random.default_rng(0))
+        _, _, radii_swarm, _, _ = simulator._start_layout(swarm, np.random.default_rng(0))
         attacker_radii_frontal = radii_frontal[1:]
         attacker_radii_swarm = radii_swarm[1:]
         assert attacker_radii_frontal.max() - attacker_radii_frontal.min() <= 5.0
@@ -205,7 +236,7 @@ class TestStartLayout:
         wedge = make_idea(
             scout_formation="wedge", num_scout_drones=4, attack_drones=2,
         )
-        _, _, radii, is_attacker = simulator._start_layout(wedge, np.random.default_rng(0))
+        _, _, radii, is_attacker, _ = simulator._start_layout(wedge, np.random.default_rng(0))
         scout_radii = radii[~is_attacker]
         assert np.all(np.diff(scout_radii) > 0)
         assert scout_radii.max() - scout_radii.min() > 20.0
@@ -214,9 +245,19 @@ class TestStartLayout:
         line = make_idea(
             scout_formation="line", num_scout_drones=4, attack_drones=2,
         )
-        _, _, radii, is_attacker = simulator._start_layout(line, np.random.default_rng(0))
+        _, _, radii, is_attacker, _ = simulator._start_layout(line, np.random.default_rng(0))
         scout_radii = radii[~is_attacker]
         assert scout_radii.max() - scout_radii.min() <= 5.0
+
+    def test_frontal_concentrates_in_one_sector_pincer_uses_two(self, simulator):
+        frontal = make_idea(attack_pattern="frontal", attack_drones=6, num_scout_drones=1)
+        pincer = make_idea(attack_pattern="pincer", attack_drones=6, num_scout_drones=1)
+        _, _, _, is_atk_f, angles_f = simulator._start_layout(frontal, np.random.default_rng(0))
+        _, _, _, is_atk_p, angles_p = simulator._start_layout(pincer, np.random.default_rng(0))
+        sectors_f = {DroneSimulator._sector_for_angle(float(a)) for a in angles_f[is_atk_f]}
+        sectors_p = {DroneSimulator._sector_for_angle(float(a)) for a in angles_p[is_atk_p]}
+        assert len(sectors_f) == 1
+        assert len(sectors_p) == 2
 
 
 # ---------------------------------------------------------------------------
@@ -244,6 +285,7 @@ class TestIdeaAndGenerator:
         assert idea.total_drones == 8
         assert idea.attacker_count == 5
         assert idea.scout_count == 3
+        assert "DroneIdea(" in repr(idea)
 
     def test_clone_independence(self):
         idea = make_idea(altitude=50.0)

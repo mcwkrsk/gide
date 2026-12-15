@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import List, Tuple, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
@@ -19,12 +19,12 @@ def is_at_least_as_good(a: float, b: float, maximize: bool) -> bool:
     return a >= b if maximize else a <= b
 
 
-def best_of(items: List[Tuple[T, float]], maximize: bool) -> Tuple[T, float]:
+def best_of(items: list[tuple[T, float]], maximize: bool) -> tuple[T, float]:
     """Return the best ``(item, fitness)`` pair from a non-empty list."""
     return max(items, key=lambda x: x[1]) if maximize else min(items, key=lambda x: x[1])
 
 
-def sort_ideas(items: List[Tuple[T, float]], maximize: bool) -> List[Tuple[T, float]]:
+def sort_ideas(items: list[tuple[T, float]], maximize: bool) -> list[tuple[T, float]]:
     """Sort ``(item, fitness)`` pairs from best to worst."""
     return sorted(items, key=lambda x: x[1], reverse=maximize)
 

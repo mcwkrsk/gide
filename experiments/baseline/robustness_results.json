@@ -1,0 +1,1308 @@
+{
+  "seed": 42,
+  "validation_runs": 500,
+  "scenarios": {
+    "base": {},
+    "strong_ad": {
+      "BASE_INTERCEPT_PROB": 0.16,
+      "AD_CHANNELS_PER_SECTOR": 3,
+      "INTERCEPTOR_STOCK": 160
+    },
+    "weak_ad": {
+      "BASE_INTERCEPT_PROB": 0.08,
+      "INTERCEPTOR_STOCK": 50
+    },
+    "long_range": {
+      "START_RADIUS": 260.0,
+      "DETECTION_RADIUS": 100.0
+    }
+  },
+  "candidates": [
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 2,
+      "num_scout_drones": 1
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 2,
+      "num_scout_drones": 2
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 2,
+      "num_scout_drones": 3
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 3,
+      "num_scout_drones": 1
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 3,
+      "num_scout_drones": 2
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 3,
+      "num_scout_drones": 3
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 1
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 2
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 3
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 5,
+      "num_scout_drones": 1
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 5,
+      "num_scout_drones": 2
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 5,
+      "num_scout_drones": 3
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 6,
+      "num_scout_drones": 1
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 6,
+      "num_scout_drones": 2
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 6,
+      "num_scout_drones": 3
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 7,
+      "num_scout_drones": 1
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 7,
+      "num_scout_drones": 2
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 7,
+      "num_scout_drones": 3
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 8,
+      "num_scout_drones": 1
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 8,
+      "num_scout_drones": 2
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 8,
+      "num_scout_drones": 3
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "flank",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 2
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "pincer",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 2
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "swarm",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 2
+    }
+  ],
+  "results": [
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 2,
+      "num_scout_drones": 1,
+      "total_drones": 3,
+      "prob_base": 0.558,
+      "prob_strong_ad": 0.138,
+      "prob_weak_ad": 0.866,
+      "prob_long_range": 0.54,
+      "worst_case_prob": 0.138
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 2,
+      "num_scout_drones": 2,
+      "total_drones": 4,
+      "prob_base": 0.612,
+      "prob_strong_ad": 0.14,
+      "prob_weak_ad": 0.904,
+      "prob_long_range": 0.634,
+      "worst_case_prob": 0.14
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 2,
+      "num_scout_drones": 3,
+      "total_drones": 5,
+      "prob_base": 0.694,
+      "prob_strong_ad": 0.208,
+      "prob_weak_ad": 0.914,
+      "prob_long_range": 0.696,
+      "worst_case_prob": 0.208
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 3,
+      "num_scout_drones": 1,
+      "total_drones": 4,
+      "prob_base": 0.766,
+      "prob_strong_ad": 0.21,
+      "prob_weak_ad": 0.962,
+      "prob_long_range": 0.77,
+      "worst_case_prob": 0.21
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 3,
+      "num_scout_drones": 2,
+      "total_drones": 5,
+      "prob_base": 0.836,
+      "prob_strong_ad": 0.256,
+      "prob_weak_ad": 0.972,
+      "prob_long_range": 0.838,
+      "worst_case_prob": 0.256
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 3,
+      "num_scout_drones": 3,
+      "total_drones": 6,
+      "prob_base": 0.884,
+      "prob_strong_ad": 0.294,
+      "prob_weak_ad": 0.978,
+      "prob_long_range": 0.864,
+      "worst_case_prob": 0.294
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 1,
+      "total_drones": 5,
+      "prob_base": 0.888,
+      "prob_strong_ad": 0.32,
+      "prob_weak_ad": 0.996,
+      "prob_long_range": 0.884,
+      "worst_case_prob": 0.32
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 2,
+      "total_drones": 6,
+      "prob_base": 0.898,
+      "prob_strong_ad": 0.386,
+      "prob_weak_ad": 0.994,
+      "prob_long_range": 0.934,
+      "worst_case_prob": 0.386
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 3,
+      "total_drones": 7,
+      "prob_base": 0.962,
+      "prob_strong_ad": 0.476,
+      "prob_weak_ad": 0.992,
+      "prob_long_range": 0.954,
+      "worst_case_prob": 0.476
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 5,
+      "num_scout_drones": 1,
+      "total_drones": 6,
+      "prob_base": 0.946,
+      "prob_strong_ad": 0.436,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.946,
+      "worst_case_prob": 0.436
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 5,
+      "num_scout_drones": 2,
+      "total_drones": 7,
+      "prob_base": 0.97,
+      "prob_strong_ad": 0.55,
+      "prob_weak_ad": 0.998,
+      "prob_long_range": 0.98,
+      "worst_case_prob": 0.55
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 5,
+      "num_scout_drones": 3,
+      "total_drones": 8,
+      "prob_base": 0.996,
+      "prob_strong_ad": 0.602,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.988,
+      "worst_case_prob": 0.602
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 6,
+      "num_scout_drones": 1,
+      "total_drones": 7,
+      "prob_base": 0.984,
+      "prob_strong_ad": 0.628,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.964,
+      "worst_case_prob": 0.628
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 6,
+      "num_scout_drones": 2,
+      "total_drones": 8,
+      "prob_base": 0.992,
+      "prob_strong_ad": 0.694,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.99,
+      "worst_case_prob": 0.694
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 6,
+      "num_scout_drones": 3,
+      "total_drones": 9,
+      "prob_base": 0.99,
+      "prob_strong_ad": 0.71,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.994,
+      "worst_case_prob": 0.71
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 7,
+      "num_scout_drones": 1,
+      "total_drones": 8,
+      "prob_base": 0.992,
+      "prob_strong_ad": 0.702,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.994,
+      "worst_case_prob": 0.702
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 7,
+      "num_scout_drones": 2,
+      "total_drones": 9,
+      "prob_base": 0.992,
+      "prob_strong_ad": 0.758,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.992,
+      "worst_case_prob": 0.758
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 7,
+      "num_scout_drones": 3,
+      "total_drones": 10,
+      "prob_base": 1.0,
+      "prob_strong_ad": 0.832,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.998,
+      "worst_case_prob": 0.832
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 8,
+      "num_scout_drones": 1,
+      "total_drones": 9,
+      "prob_base": 0.994,
+      "prob_strong_ad": 0.756,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.998,
+      "worst_case_prob": 0.756
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 8,
+      "num_scout_drones": 2,
+      "total_drones": 10,
+      "prob_base": 1.0,
+      "prob_strong_ad": 0.86,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 1.0,
+      "worst_case_prob": 0.86
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "frontal",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 8,
+      "num_scout_drones": 3,
+      "total_drones": 11,
+      "prob_base": 1.0,
+      "prob_strong_ad": 0.91,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 1.0,
+      "worst_case_prob": 0.91
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "flank",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 2,
+      "total_drones": 6,
+      "prob_base": 0.952,
+      "prob_strong_ad": 0.472,
+      "prob_weak_ad": 0.998,
+      "prob_long_range": 0.96,
+      "worst_case_prob": 0.472
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "pincer",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 2,
+      "total_drones": 6,
+      "prob_base": 0.94,
+      "prob_strong_ad": 0.38,
+      "prob_weak_ad": 0.998,
+      "prob_long_range": 0.948,
+      "worst_case_prob": 0.38
+    },
+    {
+      "scout_formation": "wedge",
+      "attack_pattern": "swarm",
+      "altitude": 60.0,
+      "approach_speed": 20.0,
+      "evasion_maneuver": "barrel",
+      "use_decoy": true,
+      "attack_drones": 4,
+      "num_scout_drones": 2,
+      "total_drones": 6,
+      "prob_base": 0.964,
+      "prob_strong_ad": 0.482,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.98,
+      "worst_case_prob": 0.482
+    }
+  ],
+  "pareto_by_scenario": {
+    "base": [
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 2,
+          "num_scout_drones": 1
+        },
+        "total_drones": 3,
+        "worst_case_prob": 0.138,
+        "prob_base": 0.558,
+        "prob_strong_ad": 0.138,
+        "prob_weak_ad": 0.866,
+        "prob_long_range": 0.54
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 3,
+          "num_scout_drones": 1
+        },
+        "total_drones": 4,
+        "worst_case_prob": 0.21,
+        "prob_base": 0.766,
+        "prob_strong_ad": 0.21,
+        "prob_weak_ad": 0.962,
+        "prob_long_range": 0.77
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 4,
+          "num_scout_drones": 1
+        },
+        "total_drones": 5,
+        "worst_case_prob": 0.32,
+        "prob_base": 0.888,
+        "prob_strong_ad": 0.32,
+        "prob_weak_ad": 0.996,
+        "prob_long_range": 0.884
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "swarm",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 4,
+          "num_scout_drones": 2
+        },
+        "total_drones": 6,
+        "worst_case_prob": 0.482,
+        "prob_base": 0.964,
+        "prob_strong_ad": 0.482,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.98
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 6,
+          "num_scout_drones": 1
+        },
+        "total_drones": 7,
+        "worst_case_prob": 0.628,
+        "prob_base": 0.984,
+        "prob_strong_ad": 0.628,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.964
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 5,
+          "num_scout_drones": 3
+        },
+        "total_drones": 8,
+        "worst_case_prob": 0.602,
+        "prob_base": 0.996,
+        "prob_strong_ad": 0.602,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.988
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 7,
+          "num_scout_drones": 3
+        },
+        "total_drones": 10,
+        "worst_case_prob": 0.832,
+        "prob_base": 1.0,
+        "prob_strong_ad": 0.832,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.998
+      }
+    ],
+    "strong_ad": [
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 2,
+          "num_scout_drones": 1
+        },
+        "total_drones": 3,
+        "worst_case_prob": 0.138,
+        "prob_base": 0.558,
+        "prob_strong_ad": 0.138,
+        "prob_weak_ad": 0.866,
+        "prob_long_range": 0.54
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 3,
+          "num_scout_drones": 1
+        },
+        "total_drones": 4,
+        "worst_case_prob": 0.21,
+        "prob_base": 0.766,
+        "prob_strong_ad": 0.21,
+        "prob_weak_ad": 0.962,
+        "prob_long_range": 0.77
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 4,
+          "num_scout_drones": 1
+        },
+        "total_drones": 5,
+        "worst_case_prob": 0.32,
+        "prob_base": 0.888,
+        "prob_strong_ad": 0.32,
+        "prob_weak_ad": 0.996,
+        "prob_long_range": 0.884
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "swarm",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 4,
+          "num_scout_drones": 2
+        },
+        "total_drones": 6,
+        "worst_case_prob": 0.482,
+        "prob_base": 0.964,
+        "prob_strong_ad": 0.482,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.98
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 6,
+          "num_scout_drones": 1
+        },
+        "total_drones": 7,
+        "worst_case_prob": 0.628,
+        "prob_base": 0.984,
+        "prob_strong_ad": 0.628,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.964
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 7,
+          "num_scout_drones": 1
+        },
+        "total_drones": 8,
+        "worst_case_prob": 0.702,
+        "prob_base": 0.992,
+        "prob_strong_ad": 0.702,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.994
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 7,
+          "num_scout_drones": 2
+        },
+        "total_drones": 9,
+        "worst_case_prob": 0.758,
+        "prob_base": 0.992,
+        "prob_strong_ad": 0.758,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.992
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 8,
+          "num_scout_drones": 2
+        },
+        "total_drones": 10,
+        "worst_case_prob": 0.86,
+        "prob_base": 1.0,
+        "prob_strong_ad": 0.86,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 1.0
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 8,
+          "num_scout_drones": 3
+        },
+        "total_drones": 11,
+        "worst_case_prob": 0.91,
+        "prob_base": 1.0,
+        "prob_strong_ad": 0.91,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 1.0
+      }
+    ],
+    "weak_ad": [
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 2,
+          "num_scout_drones": 1
+        },
+        "total_drones": 3,
+        "worst_case_prob": 0.138,
+        "prob_base": 0.558,
+        "prob_strong_ad": 0.138,
+        "prob_weak_ad": 0.866,
+        "prob_long_range": 0.54
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 3,
+          "num_scout_drones": 1
+        },
+        "total_drones": 4,
+        "worst_case_prob": 0.21,
+        "prob_base": 0.766,
+        "prob_strong_ad": 0.21,
+        "prob_weak_ad": 0.962,
+        "prob_long_range": 0.77
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 4,
+          "num_scout_drones": 1
+        },
+        "total_drones": 5,
+        "worst_case_prob": 0.32,
+        "prob_base": 0.888,
+        "prob_strong_ad": 0.32,
+        "prob_weak_ad": 0.996,
+        "prob_long_range": 0.884
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 5,
+          "num_scout_drones": 1
+        },
+        "total_drones": 6,
+        "worst_case_prob": 0.436,
+        "prob_base": 0.946,
+        "prob_strong_ad": 0.436,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.946
+      }
+    ],
+    "long_range": [
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 2,
+          "num_scout_drones": 1
+        },
+        "total_drones": 3,
+        "worst_case_prob": 0.138,
+        "prob_base": 0.558,
+        "prob_strong_ad": 0.138,
+        "prob_weak_ad": 0.866,
+        "prob_long_range": 0.54
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 3,
+          "num_scout_drones": 1
+        },
+        "total_drones": 4,
+        "worst_case_prob": 0.21,
+        "prob_base": 0.766,
+        "prob_strong_ad": 0.21,
+        "prob_weak_ad": 0.962,
+        "prob_long_range": 0.77
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 4,
+          "num_scout_drones": 1
+        },
+        "total_drones": 5,
+        "worst_case_prob": 0.32,
+        "prob_base": 0.888,
+        "prob_strong_ad": 0.32,
+        "prob_weak_ad": 0.996,
+        "prob_long_range": 0.884
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "swarm",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 4,
+          "num_scout_drones": 2
+        },
+        "total_drones": 6,
+        "worst_case_prob": 0.482,
+        "prob_base": 0.964,
+        "prob_strong_ad": 0.482,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.98
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 7,
+          "num_scout_drones": 1
+        },
+        "total_drones": 8,
+        "worst_case_prob": 0.702,
+        "prob_base": 0.992,
+        "prob_strong_ad": 0.702,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.994
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 8,
+          "num_scout_drones": 1
+        },
+        "total_drones": 9,
+        "worst_case_prob": 0.756,
+        "prob_base": 0.994,
+        "prob_strong_ad": 0.756,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 0.998
+      },
+      {
+        "params": {
+          "scout_formation": "wedge",
+          "attack_pattern": "frontal",
+          "altitude": 60.0,
+          "approach_speed": 20.0,
+          "evasion_maneuver": "barrel",
+          "use_decoy": true,
+          "attack_drones": 8,
+          "num_scout_drones": 2
+        },
+        "total_drones": 10,
+        "worst_case_prob": 0.86,
+        "prob_base": 1.0,
+        "prob_strong_ad": 0.86,
+        "prob_weak_ad": 1.0,
+        "prob_long_range": 1.0
+      }
+    ]
+  },
+  "pareto_robust": [
+    {
+      "params": {
+        "scout_formation": "wedge",
+        "attack_pattern": "frontal",
+        "altitude": 60.0,
+        "approach_speed": 20.0,
+        "evasion_maneuver": "barrel",
+        "use_decoy": true,
+        "attack_drones": 2,
+        "num_scout_drones": 1
+      },
+      "total_drones": 3,
+      "worst_case_prob": 0.138,
+      "prob_base": 0.558,
+      "prob_strong_ad": 0.138,
+      "prob_weak_ad": 0.866,
+      "prob_long_range": 0.54
+    },
+    {
+      "params": {
+        "scout_formation": "wedge",
+        "attack_pattern": "frontal",
+        "altitude": 60.0,
+        "approach_speed": 20.0,
+        "evasion_maneuver": "barrel",
+        "use_decoy": true,
+        "attack_drones": 3,
+        "num_scout_drones": 1
+      },
+      "total_drones": 4,
+      "worst_case_prob": 0.21,
+      "prob_base": 0.766,
+      "prob_strong_ad": 0.21,
+      "prob_weak_ad": 0.962,
+      "prob_long_range": 0.77
+    },
+    {
+      "params": {
+        "scout_formation": "wedge",
+        "attack_pattern": "frontal",
+        "altitude": 60.0,
+        "approach_speed": 20.0,
+        "evasion_maneuver": "barrel",
+        "use_decoy": true,
+        "attack_drones": 4,
+        "num_scout_drones": 1
+      },
+      "total_drones": 5,
+      "worst_case_prob": 0.32,
+      "prob_base": 0.888,
+      "prob_strong_ad": 0.32,
+      "prob_weak_ad": 0.996,
+      "prob_long_range": 0.884
+    },
+    {
+      "params": {
+        "scout_formation": "wedge",
+        "attack_pattern": "swarm",
+        "altitude": 60.0,
+        "approach_speed": 20.0,
+        "evasion_maneuver": "barrel",
+        "use_decoy": true,
+        "attack_drones": 4,
+        "num_scout_drones": 2
+      },
+      "total_drones": 6,
+      "worst_case_prob": 0.482,
+      "prob_base": 0.964,
+      "prob_strong_ad": 0.482,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.98
+    },
+    {
+      "params": {
+        "scout_formation": "wedge",
+        "attack_pattern": "frontal",
+        "altitude": 60.0,
+        "approach_speed": 20.0,
+        "evasion_maneuver": "barrel",
+        "use_decoy": true,
+        "attack_drones": 6,
+        "num_scout_drones": 1
+      },
+      "total_drones": 7,
+      "worst_case_prob": 0.628,
+      "prob_base": 0.984,
+      "prob_strong_ad": 0.628,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.964
+    },
+    {
+      "params": {
+        "scout_formation": "wedge",
+        "attack_pattern": "frontal",
+        "altitude": 60.0,
+        "approach_speed": 20.0,
+        "evasion_maneuver": "barrel",
+        "use_decoy": true,
+        "attack_drones": 7,
+        "num_scout_drones": 1
+      },
+      "total_drones": 8,
+      "worst_case_prob": 0.702,
+      "prob_base": 0.992,
+      "prob_strong_ad": 0.702,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.994
+    },
+    {
+      "params": {
+        "scout_formation": "wedge",
+        "attack_pattern": "frontal",
+        "altitude": 60.0,
+        "approach_speed": 20.0,
+        "evasion_maneuver": "barrel",
+        "use_decoy": true,
+        "attack_drones": 7,
+        "num_scout_drones": 2
+      },
+      "total_drones": 9,
+      "worst_case_prob": 0.758,
+      "prob_base": 0.992,
+      "prob_strong_ad": 0.758,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 0.992
+    },
+    {
+      "params": {
+        "scout_formation": "wedge",
+        "attack_pattern": "frontal",
+        "altitude": 60.0,
+        "approach_speed": 20.0,
+        "evasion_maneuver": "barrel",
+        "use_decoy": true,
+        "attack_drones": 8,
+        "num_scout_drones": 2
+      },
+      "total_drones": 10,
+      "worst_case_prob": 0.86,
+      "prob_base": 1.0,
+      "prob_strong_ad": 0.86,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 1.0
+    },
+    {
+      "params": {
+        "scout_formation": "wedge",
+        "attack_pattern": "frontal",
+        "altitude": 60.0,
+        "approach_speed": 20.0,
+        "evasion_maneuver": "barrel",
+        "use_decoy": true,
+        "attack_drones": 8,
+        "num_scout_drones": 3
+      },
+      "total_drones": 11,
+      "worst_case_prob": 0.91,
+      "prob_base": 1.0,
+      "prob_strong_ad": 0.91,
+      "prob_weak_ad": 1.0,
+      "prob_long_range": 1.0
+    }
+  ]
+}

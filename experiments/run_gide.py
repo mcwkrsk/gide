@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import random
 import sys
@@ -17,9 +18,9 @@ import sys
 if __package__ in (None, ""):  # direct script execution fallback
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from gide import GIDE, CachingSimulator
 from drone_problem import DroneIdeaGenerator, DroneSimulator
 from drone_problem.config import SIM_CONFIG
+from gide import GIDE, CachingSimulator
 
 
 def wilson_interval(probability: float, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -45,6 +46,9 @@ def parse_args(argv=None):
     parser.add_argument("--max-evaluations", type=int, default=None, help="evaluation-call budget")
     parser.add_argument("--mc-runs", type=int, default=200, help="Monte Carlo runs per evaluation")
     parser.add_argument("--validation-runs", type=int, default=5000, help="independent validation runs")
+    parser.add_argument("--workers", type=int, default=1, help="worker processes for child evaluation")
+    parser.add_argument("--checkpoint", default=None, help="checkpoint JSON path (written after every phase)")
+    parser.add_argument("--resume", action="store_true", help="resume from --checkpoint if it exists")
     parser.add_argument("--output", default=None, help="result JSON path")
     parser.add_argument("--no-plot", action="store_true", help="skip trajectory plot")
     parser.add_argument("--quiet", action="store_true")
@@ -54,6 +58,10 @@ def parse_args(argv=None):
 def main(argv=None):
     args = parse_args(argv)
     verbose = not args.quiet
+    logging.basicConfig(
+        level=logging.INFO if verbose else logging.WARNING,
+        format="%(levelname)s %(name)s: %(message)s",
+    )
 
     config = dict(SIM_CONFIG)
     config["NUM_MONTE_CARLO_RUNS"] = args.mc_runs
@@ -75,6 +83,9 @@ def main(argv=None):
         max_restarts=args.restarts,
         num_seeds_to_deepen=args.seeds_to_deepen,
         rng=random.Random(args.seed + 1),
+        n_workers=args.workers,
+        checkpoint_path=args.checkpoint,
+        resume=args.resume,
     )
 
     print("=" * 64)
@@ -101,7 +112,8 @@ def main(argv=None):
     print(f"  {'Selection fitness':<22}: {selection.fitness:.4f}")
     print(f"  {'Selection hit prob.':<22}: {float(selection.metrics['hit_probability']):.3f}")
     print(f"  {'Validation hit prob.':<22}: {val_prob:.3f} (95% CI {ci_low:.3f}-{ci_high:.3f})")
-    print(f"  {'Feasible (>=%.2f)?' % threshold:<22} {'YES' if validation.feasible else 'NO'}")
+    feasible_label = f"Feasible (>={threshold:.2f})?"
+    print(f"  {feasible_label:<22} {'YES' if validation.feasible else 'NO'}")
     print(f"  {'Evaluation calls':<22}: {gide.evaluations_used}")
     print(f"  {'Unique simulations':<22}: {simulator.misses}")
     print(f"  {simulator.stats()}")
@@ -126,6 +138,7 @@ def main(argv=None):
         "params": best_idea.to_dict(),
         "evaluations_used": gide.evaluations_used,
         "simulations_used": simulator.misses,
+        "workers": args.workers,
         "convergence_curve": gide.get_convergence_curve(),
     }
 
