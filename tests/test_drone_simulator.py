@@ -1,34 +1,18 @@
-"""
-Тесты для симулятора роя дронов.
-"""
-import sys
-import os
-import pytest
+"""Unit tests for the drone-swarm simulator and generator."""
+
+import json
+import random
+
 import numpy as np
+import pytest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
+from gide import CachingSimulator
 from drone_problem import DroneSimulator, DroneIdeaGenerator
 from drone_problem.idea import DroneIdea
 from drone_problem.config import SIM_CONFIG
 
 
-# ---------------------------------------------------------------------------
-# Фикстуры
-# ---------------------------------------------------------------------------
-
-@pytest.fixture
-def simulator():
-    return DroneSimulator(seed=42)
-
-
-@pytest.fixture
-def generator():
-    return DroneIdeaGenerator()
-
-
 def make_idea(**overrides) -> DroneIdea:
-    """Создаёт тактику с заданными параметрами (остальные — дефолт)."""
     defaults = {
         "num_scout_drones": 2,
         "scout_formation": "wedge",
@@ -43,173 +27,274 @@ def make_idea(**overrides) -> DroneIdea:
     return DroneIdea(defaults)
 
 
+def make_simulator(seed=42, runs=None, **cfg_overrides):
+    cfg = dict(SIM_CONFIG)
+    if runs is not None:
+        cfg["NUM_MONTE_CARLO_RUNS"] = runs
+    cfg.update(cfg_overrides)
+    return DroneSimulator(config=cfg, seed=seed)
+
+
+@pytest.fixture
+def simulator():
+    return DroneSimulator(seed=42)
+
+
+@pytest.fixture
+def generator():
+    return DroneIdeaGenerator(rng=random.Random(0))
+
+
 # ---------------------------------------------------------------------------
-# Тесты
+# Fitness encoding
+# ---------------------------------------------------------------------------
+
+class TestFitnessEncoding:
+    def test_feasible_fitness_equals_cost_minus_margin(self):
+        fitness = DroneSimulator.fitness_from_probability(1.0, 6)
+        assert fitness < 6.0  # margin bonus, but still ~cost
+        assert fitness > 5.0
+
+    def test_margin_breaks_ties_at_equal_cost(self):
+        assert DroneSimulator.fitness_from_probability(0.99, 5) < (
+            DroneSimulator.fitness_from_probability(0.975, 5)
+        )
+
+    def test_cost_dominates_margin_among_feasible(self):
+        assert DroneSimulator.fitness_from_probability(0.97, 4) < (
+            DroneSimulator.fitness_from_probability(0.99, 5)
+        )
+
+    def test_deficit_dominates_cost_among_infeasible(self):
+        assert DroneSimulator.fitness_from_probability(0.94, 12) < (
+            DroneSimulator.fitness_from_probability(0.50, 3)
+        )
+
+    def test_every_feasible_beats_every_infeasible(self):
+        # Ranking threshold is SUCCESS_THRESHOLD + FITNESS_SAFETY_MARGIN (0.97).
+        worst_feasible = DroneSimulator.fitness_from_probability(0.97, 12)
+        best_infeasible = DroneSimulator.fitness_from_probability(0.969, 3)
+        assert worst_feasible < best_infeasible
+
+
+# ---------------------------------------------------------------------------
+# Simulator behaviour
 # ---------------------------------------------------------------------------
 
 class TestDroneSimulator:
-
     def test_evaluate_returns_float(self, simulator):
-        """evaluate должен возвращать float."""
+        assert isinstance(simulator.evaluate(make_idea()), float)
+
+    def test_detailed_result_is_consistent(self, simulator):
         idea = make_idea()
-        kpi = simulator.evaluate(idea)
-        assert isinstance(kpi, float)
-
-    def test_penalty_for_too_few_drones(self, simulator):
-        """Минимальное число дронов с плохими параметрами должно давать штраф."""
-        idea = make_idea(
-            num_scout_drones=1,
-            attack_drones=2,
-            altitude=90.0,       # высокая высота → легче сбить
-            evasion_maneuver="none",
-            use_decoy=False,
+        result = simulator.evaluate_detailed(idea)
+        assert 0.0 <= result.metrics["hit_probability"] <= 1.0
+        assert result.feasible == (result.metrics["hit_probability"] >= SIM_CONFIG["SUCCESS_THRESHOLD"])
+        expected = DroneSimulator.fitness_from_probability(
+            result.metrics["hit_probability"], idea.total_drones
         )
-        kpi = simulator.evaluate(idea)
-        # Должен либо быть штраф (≥1000), либо малое число дронов
-        # При 3 дронах и плохих параметрах ожидаем штраф
-        assert kpi > 0
+        assert result.fitness == pytest.approx(expected)
 
-    def test_many_drones_reduces_penalty(self, simulator):
-        """Много дронов с хорошими параметрами не должно давать штраф."""
+    def test_weak_tactic_is_infeasible(self, simulator):
         idea = make_idea(
-            num_scout_drones=4,
-            attack_drones=8,
-            altitude=40.0,
-            evasion_maneuver="barrel",
-            use_decoy=True,
+            num_scout_drones=1, attack_drones=2, altitude=90.0,
+            approach_speed=10.0, evasion_maneuver="none", use_decoy=False,
         )
-        kpi = simulator.evaluate(idea)
-        # С 12 дронами и хорошими параметрами вероятность высокая
-        assert kpi < SIM_CONFIG["PENALTY"], f"Слишком много дронов получили штраф: kpi={kpi}"
+        result = simulator.evaluate_detailed(idea)
+        assert result.feasible is False
+        assert result.fitness >= SIM_CONFIG["PENALTY"]
 
-    def test_kpi_is_num_drones_when_successful(self, simulator):
-        """При успешной тактике KPI = total_drones."""
+    def test_strong_swarm_is_feasible(self, simulator):
         idea = make_idea(
-            num_scout_drones=3,
-            attack_drones=6,
-            altitude=35.0,
-            evasion_maneuver="barrel",
-            use_decoy=True,
+            num_scout_drones=4, attack_drones=8, altitude=40.0,
+            approach_speed=20.0, evasion_maneuver="barrel", use_decoy=True,
         )
-        kpi = simulator.evaluate(idea)
-        if kpi < SIM_CONFIG["PENALTY"]:
-            assert kpi == idea.total_drones
-
-    def test_penalty_structure(self, simulator):
-        """Штраф = PENALTY + total_drones."""
-        idea = make_idea(
-            num_scout_drones=1,
-            attack_drones=2,
-            altitude=100.0,
-            evasion_maneuver="none",
-            use_decoy=False,
-        )
-        kpi = simulator.evaluate(idea)
-        if kpi >= SIM_CONFIG["PENALTY"]:
-            excess = kpi - SIM_CONFIG["PENALTY"]
-            assert 0 <= excess <= 20, f"Странная структура штрафа: kpi={kpi}"
+        result = simulator.evaluate_detailed(idea)
+        assert result.feasible is True
+        assert result.fitness < SIM_CONFIG["PENALTY"]
 
     def test_hit_probability_range(self, simulator):
-        """compute_hit_probability возвращает значение в [0, 1]."""
-        idea = make_idea()
-        prob = simulator.compute_hit_probability(idea)
-        assert 0.0 <= prob <= 1.0, f"Probability out of range: {prob}"
+        prob = simulator.compute_hit_probability(make_idea())
+        assert 0.0 <= prob <= 1.0
 
-    def test_simulate_trajectory_returns_trajectories(self, simulator):
-        """simulate_trajectory должен возвращать список траекторий."""
-        idea = make_idea()
+    def test_scouts_alone_cannot_hit(self, simulator):
+        idea = make_idea(num_scout_drones=5, attack_drones=0)
+        assert simulator.compute_hit_probability(idea) == 0.0
+        assert simulator.evaluate_detailed(idea).feasible is False
+
+    def test_decoy_improves_hit_probability(self):
+        sim = make_simulator(seed=7, runs=400)
+        common = dict(
+            num_scout_drones=1, attack_drones=5, altitude=60.0,
+            approach_speed=15.0, evasion_maneuver="zigzag", attack_pattern="frontal",
+        )
+        without = sim.compute_hit_probability(make_idea(use_decoy=False, **common))
+        with_decoy = sim.compute_hit_probability(make_idea(use_decoy=True, **common))
+        assert with_decoy > without + 0.05
+
+    def test_altitude_inside_one_band_is_equivalent(self, simulator):
+        # Same band, everything else equal: identical effective signature,
+        # hence identical (order-independent) estimates.
+        low_a = simulator.evaluate(make_idea(altitude=35.0))
+        low_b = simulator.evaluate(make_idea(altitude=45.0))
+        assert low_a == low_b
+        assert simulator.effective_signature(make_idea(altitude=35.0)) == (
+            simulator.effective_signature(make_idea(altitude=45.0))
+        )
+
+    def test_results_do_not_depend_on_evaluation_order(self):
+        idea_a = make_idea(attack_pattern="frontal", attack_drones=4)
+        idea_b = make_idea(attack_pattern="swarm", attack_drones=6, altitude=80.0)
+        sim_ab = make_simulator(seed=123)
+        ab = (sim_ab.evaluate(idea_a), sim_ab.evaluate(idea_b))
+        sim_ba = make_simulator(seed=123)
+        ba = (sim_ba.evaluate(idea_a), sim_ba.evaluate(idea_b))
+        assert ab == ba
+
+    def test_terminal_accuracy_drops_at_high_speed(self, simulator):
+        slow = simulator._terminal_hit_probability(make_idea(approach_speed=22.0))
+        fast = simulator._terminal_hit_probability(make_idea(approach_speed=30.0))
+        assert slow == 1.0
+        assert fast < slow
+
+    def test_trajectory_structure(self, simulator):
+        idea = make_idea(attack_drones=3, num_scout_drones=1)
         trajectories, survived = simulator.simulate_trajectory(idea)
-        assert isinstance(trajectories, list)
-        assert isinstance(survived, list)
         assert len(trajectories) == idea.total_drones
         assert len(survived) == idea.total_drones
-
-    def test_trajectory_points_are_arrays(self, simulator):
-        """Каждая точка траектории — массив numpy [x, y]."""
-        idea = make_idea(attack_drones=3, num_scout_drones=1)
-        trajectories, _ = simulator.simulate_trajectory(idea)
         for traj in trajectories:
-            if traj:
-                assert isinstance(traj[0], np.ndarray)
-                assert traj[0].shape == (2,)
+            assert traj  # at least the start point is recorded
+            assert isinstance(traj[0], np.ndarray)
+            assert traj[0].shape == (2,)
 
     def test_altitude_band_classification(self, simulator):
-        """Правильная классификация высотных диапазонов."""
         assert simulator._get_altitude_band(35.0) == "low"
         assert simulator._get_altitude_band(60.0) == "mid"
         assert simulator._get_altitude_band(85.0) == "high"
 
-    def test_intercept_prob_decreases_with_evasion(self, simulator):
-        """Манёвры уклонения должны снижать вероятность перехвата."""
-        base_idea = make_idea(altitude=60.0, use_decoy=False)
+    def test_intercept_probability_ordering(self, simulator):
+        by_evasion = [
+            simulator._base_intercept_prob(make_idea(altitude=60.0, evasion_maneuver=m))
+            for m in ("none", "zigzag", "barrel")
+        ]
+        assert by_evasion[0] > by_evasion[1] > by_evasion[2]
 
-        idea_none = make_idea(altitude=60.0, use_decoy=False, evasion_maneuver="none")
-        idea_zigzag = make_idea(altitude=60.0, use_decoy=False, evasion_maneuver="zigzag")
-        idea_barrel = make_idea(altitude=60.0, use_decoy=False, evasion_maneuver="barrel")
+        by_altitude = [
+            simulator._base_intercept_prob(make_idea(altitude=a, evasion_maneuver="none"))
+            for a in (35.0, 60.0, 85.0)
+        ]
+        assert by_altitude[0] < by_altitude[1] < by_altitude[2]
 
-        p_none = simulator._compute_intercept_prob(idea_none)
-        p_zigzag = simulator._compute_intercept_prob(idea_zigzag)
-        p_barrel = simulator._compute_intercept_prob(idea_barrel)
 
-        assert p_none > p_zigzag > p_barrel, (
-            f"Ожидаем none > zigzag > barrel: {p_none:.4f}, {p_zigzag:.4f}, {p_barrel:.4f}"
+# ---------------------------------------------------------------------------
+# Formation / pattern layout (every parameter must have a causal effect)
+# ---------------------------------------------------------------------------
+
+class TestStartLayout:
+    def test_swarm_waves_are_more_staggered_than_frontal(self, simulator):
+        frontal = make_idea(attack_pattern="frontal", attack_drones=8, num_scout_drones=1)
+        swarm = make_idea(attack_pattern="swarm", attack_drones=8, num_scout_drones=1)
+        _, _, radii_frontal, _ = simulator._start_layout(frontal, np.random.default_rng(0))
+        _, _, radii_swarm, _ = simulator._start_layout(swarm, np.random.default_rng(0))
+        attacker_radii_frontal = radii_frontal[1:]
+        attacker_radii_swarm = radii_swarm[1:]
+        assert attacker_radii_frontal.max() - attacker_radii_frontal.min() <= 5.0
+        assert attacker_radii_swarm.max() - attacker_radii_swarm.min() > 20.0
+
+    def test_wedge_scouts_trail_in_order(self, simulator):
+        wedge = make_idea(
+            scout_formation="wedge", num_scout_drones=4, attack_drones=2,
         )
+        _, _, radii, is_attacker = simulator._start_layout(wedge, np.random.default_rng(0))
+        scout_radii = radii[~is_attacker]
+        assert np.all(np.diff(scout_radii) > 0)
+        assert scout_radii.max() - scout_radii.min() > 20.0
 
-    def test_decoy_reduces_intercept_prob(self, simulator):
-        """Ложные цели должны снижать вероятность перехвата."""
-        idea_no_decoy = make_idea(use_decoy=False)
-        idea_decoy = make_idea(use_decoy=True)
-
-        p_no_decoy = simulator._compute_intercept_prob(idea_no_decoy)
-        p_decoy = simulator._compute_intercept_prob(idea_decoy)
-
-        assert p_decoy < p_no_decoy, (
-            f"Ложные цели не снизили вероятность: {p_decoy:.4f} >= {p_no_decoy:.4f}"
+    def test_line_scouts_arrive_together(self, simulator):
+        line = make_idea(
+            scout_formation="line", num_scout_drones=4, attack_drones=2,
         )
+        _, _, radii, is_attacker = simulator._start_layout(line, np.random.default_rng(0))
+        scout_radii = radii[~is_attacker]
+        assert scout_radii.max() - scout_radii.min() <= 5.0
 
-    def test_total_drones_property(self):
-        """DroneIdea.total_drones должен суммировать всех дронов."""
+
+# ---------------------------------------------------------------------------
+# Caching with effective signatures
+# ---------------------------------------------------------------------------
+
+class TestCachingWithSimulator:
+    def test_equivalent_altitudes_share_one_cache_entry(self):
+        cached = CachingSimulator(make_simulator(seed=5))
+        first = cached.evaluate(make_idea(altitude=35.0))
+        second = cached.evaluate(make_idea(altitude=45.0))
+        assert first == second
+        assert cached.cache_size == 1
+        assert cached.misses == 1
+        assert cached.hits == 1
+
+
+# ---------------------------------------------------------------------------
+# Idea and generator
+# ---------------------------------------------------------------------------
+
+class TestIdeaAndGenerator:
+    def test_counts(self):
         idea = make_idea(num_scout_drones=3, attack_drones=5)
         assert idea.total_drones == 8
+        assert idea.attacker_count == 5
+        assert idea.scout_count == 3
 
     def test_clone_independence(self):
-        """clone() должен создавать независимую копию."""
         idea = make_idea(altitude=50.0)
         clone = idea.clone()
         clone.params["altitude"] = 99.9
         assert idea.params["altitude"] == 50.0
 
     def test_to_dict_is_serializable(self):
-        """to_dict() должен возвращать JSON-сериализуемый словарь."""
-        import json
-        idea = make_idea()
-        d = idea.to_dict()
-        json_str = json.dumps(d)
-        assert isinstance(json_str, str)
+        assert isinstance(json.dumps(make_idea().to_dict()), str)
 
-    def test_generator_initial_respects_ranges(self, generator):
-        """Начальные идеи должны иметь параметры в допустимых диапазонах."""
+    def test_generator_respects_ranges(self, generator):
         from drone_problem.config import PARAM_RANGES
+
         for _ in range(10):
             idea = generator.generate_initial()
             for name, spec in PARAM_RANGES.items():
                 value = idea.params[name]
                 if isinstance(spec, list):
-                    assert value in spec, f"{name}={value} не в {spec}"
+                    assert value in spec
                 else:
                     lo, hi = spec
-                    assert lo <= value <= hi, f"{name}={value} вне [{lo}, {hi}]"
+                    assert lo <= value <= hi
 
-    def test_generator_improvement_changes_one_param(self, generator):
-        """generate_improvement меняет ровно один параметр."""
-        import random
-        random.seed(0)
-        np.random.seed(0)
-        idea = generator.generate_initial()
-        child = generator.generate_improvement(idea)
-        diffs = sum(
-            1 for k in idea.params
-            if idea.params[k] != child.params[k]
+    def test_improvement_always_changes_something(self, generator):
+        at_lo = make_idea(
+            num_scout_drones=1, scout_formation="line", attack_drones=2,
+            attack_pattern="frontal", altitude=30.0, approach_speed=10.0,
+            evasion_maneuver="none", use_decoy=False,
         )
-        assert diffs >= 1, "generate_improvement не изменил ни одного параметра"
-        assert diffs <= 2, f"generate_improvement изменил слишком много параметров: {diffs}"
+        at_hi = make_idea(
+            num_scout_drones=4, scout_formation="random", attack_drones=8,
+            attack_pattern="swarm", altitude=100.0, approach_speed=30.0,
+            evasion_maneuver="barrel", use_decoy=True,
+        )
+        for parent in (at_lo, at_hi):
+            for _ in range(20):
+                child = generator.generate_improvement(parent)
+                diffs = sum(1 for k in parent.params if parent.params[k] != child.params[k])
+                assert 1 <= diffs <= 2
+
+    def test_generator_is_reproducible_with_seeded_rng(self):
+        gen_a = DroneIdeaGenerator(rng=random.Random(3))
+        gen_b = DroneIdeaGenerator(rng=random.Random(3))
+        seq_a = [gen_a.generate_initial().to_dict() for _ in range(5)]
+        seq_b = [gen_b.generate_initial().to_dict() for _ in range(5)]
+        assert seq_a == seq_b
+
+    def test_crossover_takes_values_from_parents(self, generator):
+        parent_a = make_idea(altitude=35.0, attack_drones=3, evasion_maneuver="none")
+        parent_b = make_idea(altitude=85.0, attack_drones=7, evasion_maneuver="barrel")
+        for _ in range(10):
+            child = generator.crossover(parent_a, parent_b)
+            for key in parent_a.params:
+                assert child.params[key] in {parent_a.params[key], parent_b.params[key]}

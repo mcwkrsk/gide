@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gide"
+version = "2.0.0"
+description = "GIDE (Greedy Idea Deepening Evolution) applied to drone-swarm tactic optimisation"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+# Plotting of trajectories/convergence curves (experiments and visualize).
+visualize = [
+    "matplotlib>=3.7",
+]
+dev = [
+    "pytest>=7.4",
+    "matplotlib>=3.7",
+]
+
+[tool.setuptools.packages.find]
+include = ["gide*", "drone_problem*", "experiments*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

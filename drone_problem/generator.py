@@ -1,38 +1,47 @@
+"""Random tactic generator: initial sampling, local steps, mutation, crossover.
+
+All randomness flows through an injected ``random.Random`` instance, so
+runs are reproducible without touching global random state.  Local steps
+always change at least one parameter value (steps at a range boundary
+point inward instead of clipping to the current value).
 """
-Генератор идей для задачи роя дронов.
-Реализует три стратегии порождения решений: начальную, улучшение, мутацию.
-"""
+
+from __future__ import annotations
+
 import random
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any, Dict, Optional
 
 from gide.interfaces import IdeaGenerator
-from .idea import DroneIdea
+
 from .config import PARAM_RANGES
+from .idea import DroneIdea
 
 
 class DroneIdeaGenerator(IdeaGenerator):
-    """
-    Генератор тактик роя дронов.
-    
-    Работает с тремя типами параметров:
-    - Целочисленный диапазон: (int, int)
-    - Непрерывный диапазон: (float, float)
-    - Категориальный: [вариант, ...]
-    
+    """Generates tactics over a mixed integer/continuous/categorical space.
+
     Args:
-        param_ranges: Словарь диапазонов параметров (из config.py).
-        improvement_step_fraction: Шаг улучшения как доля от диапазона (5-10%).
+        param_ranges: Search-space specification (see ``config.py``).
+        improvement_step_fraction: Local step size as a fraction of each
+            continuous parameter range.
+        multi_param_probability: Probability that an improvement changes
+            a second parameter as well.
+        rng: Randomness source; inject a seeded ``random.Random`` for
+            reproducible experiments.
     """
 
     def __init__(
         self,
-        param_ranges: Dict[str, Any] = None,
+        param_ranges: Optional[Dict[str, Any]] = None,
         improvement_step_fraction: float = 0.08,
+        multi_param_probability: float = 0.15,
+        rng: Optional[random.Random] = None,
     ) -> None:
-        self.param_ranges = param_ranges or PARAM_RANGES
+        self.param_ranges: Dict[str, Any] = param_ranges or PARAM_RANGES
         self.improvement_step_fraction = improvement_step_fraction
+        self.multi_param_probability = multi_param_probability
+        self._rng = rng if rng is not None else random.Random()
 
-        # Кешируем тип каждого параметра
         self._param_types: Dict[str, str] = {}
         for name, spec in self.param_ranges.items():
             if isinstance(spec, list):
@@ -42,88 +51,87 @@ class DroneIdeaGenerator(IdeaGenerator):
             else:
                 self._param_types[name] = "continuous"
 
-    # ------------------------------------------------------------------
-    # Реализация интерфейса IdeaGenerator
-    # ------------------------------------------------------------------
+    # -- IdeaGenerator interface -------------------------------------------
 
     def generate_initial(self) -> DroneIdea:
-        """Генерирует случайную тактику из всего пространства параметров."""
-        params = {name: self._sample_random(name) for name in self.param_ranges}
-        return DroneIdea(params)
+        """Sample a tactic uniformly from the whole parameter space."""
+        return DroneIdea({name: self._sample_random(name) for name in self.param_ranges})
 
     def generate_improvement(self, parent: DroneIdea) -> DroneIdea:
-        """
-        Генерирует небольшое улучшение родительской тактики.
-        
-        Выбирает один случайный параметр и слегка изменяет его:
-        - Категориальный: сдвигает на один шаг по списку вариантов.
-        - Целочисленный: ±1.
-        - Непрерывный: ±(5-10% от диапазона).
-        """
+        """Change one parameter by a small step (a second one sometimes)."""
         child = parent.clone()
-        param_name = random.choice(list(self.param_ranges.keys()))
-        child.params[param_name] = self._small_step(
-            param_name, parent.params[param_name]
-        )
+        names = list(self.param_ranges.keys())
+        first = self._rng.choice(names)
+        child.params[first] = self._small_step(first, parent.params[first])
+        if self._rng.random() < self.multi_param_probability and len(names) > 1:
+            second = self._rng.choice([n for n in names if n != first])
+            child.params[second] = self._small_step(second, parent.params[second])
         return child
 
     def generate_random_mutation(self, parent: DroneIdea) -> DroneIdea:
-        """
-        Генерирует мутацию для выхода из локального оптимума.
-        
-        50% — полностью случайная тактика.
-        50% — один параметр заменяется случайным значением из всего диапазона.
-        """
-        if random.random() < 0.5:
-            # Полный сброс
+        """Strong perturbation: full resample or one maximal change."""
+        if self._rng.random() < 0.5:
             return self.generate_initial()
-        else:
-            # Сильное изменение одного параметра
-            child = parent.clone()
-            param_name = random.choice(list(self.param_ranges.keys()))
-            child.params[param_name] = self._sample_random(param_name)
-            return child
+        child = parent.clone()
+        name = self._rng.choice(list(self.param_ranges.keys()))
+        # Resample until the value actually changes (bounded attempts).
+        for _ in range(10):
+            value = self._sample_random(name)
+            if value != parent.params[name]:
+                break
+        child.params[name] = value
+        return child
 
-    # ------------------------------------------------------------------
-    # Вспомогательные методы
-    # ------------------------------------------------------------------
+    def crossover(self, parent_a: DroneIdea, parent_b: DroneIdea) -> DroneIdea:
+        """Uniform crossover: each parameter taken from either parent."""
+        params = {
+            name: (parent_a.params[name] if self._rng.random() < 0.5 else parent_b.params[name])
+            for name in self.param_ranges
+        }
+        return DroneIdea(params)
+
+    # -- Sampling helpers ----------------------------------------------------
 
     def _sample_random(self, param_name: str) -> Any:
-        """Возвращает случайное значение параметра из полного диапазона."""
         spec = self.param_ranges[param_name]
         ptype = self._param_types[param_name]
-
         if ptype == "categorical":
-            return random.choice(spec)
-        elif ptype == "integer":
-            lo, hi = spec
-            return random.randint(lo, hi)
-        else:  # continuous
-            lo, hi = spec
-            return round(random.uniform(lo, hi), 2)
+            return self._rng.choice(spec)
+        lo, hi = spec
+        if ptype == "integer":
+            return self._rng.randint(lo, hi)
+        return round(self._rng.uniform(lo, hi), 2)
 
     def _small_step(self, param_name: str, current_value: Any) -> Any:
-        """Выполняет малый шаг изменения параметра."""
         spec = self.param_ranges[param_name]
         ptype = self._param_types[param_name]
 
         if ptype == "categorical":
+            if len(spec) == 1:
+                return current_value
             idx = spec.index(current_value)
-            # Случайный соседний вариант (wraparound)
-            delta = random.choice([-1, 1])
-            new_idx = (idx + delta) % len(spec)
-            return spec[new_idx]
+            delta = self._rng.choice([-1, 1])
+            return spec[(idx + delta) % len(spec)]
 
-        elif ptype == "integer":
-            lo, hi = spec
-            delta = random.choice([-1, 1])
+        lo, hi = spec
+        if ptype == "integer":
+            if current_value <= lo:
+                delta = 1
+            elif current_value >= hi:
+                delta = -1
+            else:
+                delta = self._rng.choice([-1, 1])
             return max(lo, min(hi, current_value + delta))
 
-        else:  # continuous
-            lo, hi = spec
-            step = (hi - lo) * random.uniform(
-                self.improvement_step_fraction * 0.5,
-                self.improvement_step_fraction * 1.5,
-            )
-            delta = random.choice([-1, 1]) * step
-            return round(max(lo, min(hi, current_value + delta)), 2)
+        # Continuous: at a boundary, always step inward.
+        step = (hi - lo) * self._rng.uniform(
+            self.improvement_step_fraction * 0.5,
+            self.improvement_step_fraction * 1.5,
+        )
+        if current_value <= lo:
+            delta = step
+        elif current_value >= hi:
+            delta = -step
+        else:
+            delta = self._rng.choice([-1, 1]) * step
+        return round(max(lo, min(hi, current_value + delta)), 2)

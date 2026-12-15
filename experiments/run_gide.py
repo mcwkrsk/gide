@@ -1,105 +1,161 @@
-"""
-Основной скрипт запуска алгоритма GIDE для оптимизации тактики роя дронов.
+"""Run GIDE on the drone-swarm problem and validate the winner independently.
 
-Запуск:
-    python experiments/run_gide.py
+Examples:
+    python -m experiments.run_gide
+    python -m experiments.run_gide --seed 7 --max-evaluations 300 --restarts 8
+    python experiments/run_gide.py --help
 """
+
+from __future__ import annotations
+
+import argparse
 import json
 import os
-import sys
 import random
+import sys
 
-import numpy as np
-
-# Добавляем корень проекта в путь поиска
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if __package__ in (None, ""):  # direct script execution fallback
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from gide import GIDE, CachingSimulator
 from drone_problem import DroneIdeaGenerator, DroneSimulator
-from drone_problem.idea import DroneIdea
-
-# Воспроизводимость
-random.seed(42)
-np.random.seed(42)
+from drone_problem.config import SIM_CONFIG
 
 
-def main():
-    print("=" * 60)
-    print(" GIDE: Оптимизация тактики роя дронов")
-    print("=" * 60)
+def wilson_interval(probability: float, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval for a binomial proportion."""
+    if n <= 0:
+        return (0.0, 1.0)
+    p = min(1.0, max(0.0, probability))
+    denom = 1.0 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / denom
+    return (max(0.0, centre - half), min(1.0, centre + half))
 
-    # --- Инициализация компонентов ---
-    generator = DroneIdeaGenerator()
-    base_simulator = DroneSimulator(seed=42)
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Optimise drone-swarm tactics with GIDE.")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--initial-ideas", type=int, default=8)
+    parser.add_argument("--seeds-to-deepen", type=int, default=3)
+    parser.add_argument("--children", type=int, default=5)
+    parser.add_argument("--depth", type=int, default=5)
+    parser.add_argument("--mutation-probability", type=float, default=0.2)
+    parser.add_argument("--restarts", type=int, default=5, help="ILS perturbations after deepening")
+    parser.add_argument("--max-evaluations", type=int, default=None, help="evaluation-call budget")
+    parser.add_argument("--mc-runs", type=int, default=200, help="Monte Carlo runs per evaluation")
+    parser.add_argument("--validation-runs", type=int, default=5000, help="independent validation runs")
+    parser.add_argument("--output", default=None, help="result JSON path")
+    parser.add_argument("--no-plot", action="store_true", help="skip trajectory plot")
+    parser.add_argument("--quiet", action="store_true")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    verbose = not args.quiet
+
+    config = dict(SIM_CONFIG)
+    config["NUM_MONTE_CARLO_RUNS"] = args.mc_runs
+
+    generator = DroneIdeaGenerator(rng=random.Random(args.seed))
+    base_simulator = DroneSimulator(config=config, seed=args.seed)
     simulator = CachingSimulator(base_simulator)
 
-    # --- Настройка GIDE ---
     gide = GIDE(
         generator=generator,
         simulator=simulator,
-        num_initial_ideas=8,
-        max_deepening_depth=5,
-        mutation_probability=0.2,
-        num_children_per_step=5,
+        num_initial_ideas=args.initial_ideas,
+        max_deepening_depth=args.depth,
+        mutation_probability=args.mutation_probability,
+        num_children_per_step=args.children,
         maximize_kpi=False,
-        verbose=True,
+        verbose=verbose,
+        max_evaluations=args.max_evaluations,
+        max_restarts=args.restarts,
+        num_seeds_to_deepen=args.seeds_to_deepen,
+        rng=random.Random(args.seed + 1),
     )
 
-    # --- Запуск ---
-    print("\n[RUN] Запуск GIDE...")
+    print("=" * 64)
+    print(" GIDE: drone-swarm tactic optimisation")
+    print("=" * 64)
     best_idea = gide.run()
+    selection = simulator.evaluate_detailed(best_idea)
 
-    # --- Итоговая оценка ---
-    final_kpi = base_simulator.evaluate(best_idea)
-    hit_prob = base_simulator.compute_hit_probability(best_idea)
+    # Independent validation: fresh simulator, different base seed, many runs.
+    validation_config = dict(SIM_CONFIG)
+    validation_config["NUM_MONTE_CARLO_RUNS"] = args.validation_runs
+    validation_simulator = DroneSimulator(config=validation_config, seed=args.seed + 999983)
+    validation = validation_simulator.evaluate_detailed(best_idea)
+    val_prob = float(validation.metrics["hit_probability"])
+    ci_low, ci_high = wilson_interval(val_prob, args.validation_runs)
+    threshold = float(SIM_CONFIG["SUCCESS_THRESHOLD"])
 
-    print("\n" + "=" * 60)
-    print(" ЛУЧШАЯ НАЙДЕННАЯ ТАКТИКА")
-    print("=" * 60)
+    print("\n" + "=" * 64)
+    print(" BEST TACTIC FOUND")
+    print("=" * 64)
     for param, value in best_idea.params.items():
         print(f"  {param:<22}: {value}")
-    print(f"\n  {'KPI (дронов)':<22}: {int(final_kpi) if final_kpi < 1000 else 'ШТРАФ'}")
-    print(f"  {'Вероятность поражения':<22}: {hit_prob:.3f}")
-    print(f"  {'Гарантия (≥0.95)?':<22}: {'✅ ДА' if hit_prob >= 0.95 else '❌ НЕТ'}")
-    print(f"\n  Симуляций выполнено: {simulator.cache_size}")
+    print(f"\n  {'Total drones (cost)':<22}: {best_idea.total_drones}")
+    print(f"  {'Selection fitness':<22}: {selection.fitness:.4f}")
+    print(f"  {'Selection hit prob.':<22}: {float(selection.metrics['hit_probability']):.3f}")
+    print(f"  {'Validation hit prob.':<22}: {val_prob:.3f} (95% CI {ci_low:.3f}-{ci_high:.3f})")
+    print(f"  {'Feasible (>=%.2f)?' % threshold:<22} {'YES' if validation.feasible else 'NO'}")
+    print(f"  {'Evaluation calls':<22}: {gide.evaluations_used}")
+    print(f"  {'Unique simulations':<22}: {simulator.misses}")
     print(f"  {simulator.stats()}")
-    print("=" * 60)
+    print("=" * 64)
 
-    # --- Сохранение результата в JSON ---
     result = {
         "algorithm": "GIDE",
-        "best_kpi": final_kpi,
-        "hit_probability": round(hit_prob, 4),
+        "seed": args.seed,
+        "fitness": selection.fitness,
+        "feasible": bool(validation.feasible),
+        "hit_probability": round(float(selection.metrics["hit_probability"]), 4),
+        "validation": {
+            "hit_probability": round(val_prob, 4),
+            "ci95_low": round(ci_low, 4),
+            "ci95_high": round(ci_high, 4),
+            "runs": args.validation_runs,
+            "feasible": bool(validation.feasible),
+        },
         "total_drones": best_idea.total_drones,
+        "attacker_count": best_idea.attacker_count,
+        "scout_count": best_idea.scout_count,
         "params": best_idea.to_dict(),
-        "simulations_used": simulator.cache_size,
+        "evaluations_used": gide.evaluations_used,
+        "simulations_used": simulator.misses,
         "convergence_curve": gide.get_convergence_curve(),
     }
 
-    output_path = os.path.join(
+    output_path = args.output or os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "gide_result.json"
     )
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2, default=str)
-    print(f"\n[RUN] Результат сохранён: {output_path}")
+    with open(output_path, "w", encoding="utf-8") as fh:
+        json.dump(result, fh, ensure_ascii=False, indent=2, default=str)
+    print(f"\n[run_gide] Result saved: {output_path}")
 
-    # --- Визуализация (опционально) ---
-    try:
-        import matplotlib
-        matplotlib.use("Agg")  # без GUI
-        from drone_problem.visualize import plot_static_trajectories
-        plot_path = os.path.join(
-            os.path.dirname(os.path.abspath(__file__)), "best_trajectory.png"
-        )
-        plot_static_trajectories(
-            best_idea, base_simulator,
-            title=f"Лучшая тактика | Дронов: {best_idea.total_drones} | P={hit_prob:.2f}",
-            save_path=plot_path,
-            show=False,
-        )
-        print(f"[RUN] График траекторий: {plot_path}")
-    except Exception as e:
-        print(f"[RUN] Визуализация недоступна: {e}")
+    if not args.no_plot:
+        try:
+            import matplotlib
+
+            matplotlib.use("Agg")
+            from drone_problem.visualize import plot_static_trajectories
+
+            plot_path = os.path.join(
+                os.path.dirname(os.path.abspath(__file__)), "best_trajectory.png"
+            )
+            plot_static_trajectories(
+                best_idea,
+                base_simulator,
+                title=f"Best tactic | Drones: {best_idea.total_drones} | P={val_prob:.2f}",
+                save_path=plot_path,
+                show=False,
+            )
+            print(f"[run_gide] Trajectory plot: {plot_path}")
+        except Exception as exc:  # visualisation is optional
+            print(f"[run_gide] Plot unavailable: {exc}")
 
     return best_idea
 

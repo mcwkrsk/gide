@@ -1,93 +1,137 @@
 # GIDE: Greedy Idea Deepening Evolution
 
-> Эволюционный алгоритм автономного поиска оптимальных решений через итеративное углубление лучшей идеи с эпизодическими мутациями.
+**Primary documentation is in English.** A supplementary Russian version is available: [README.ru.md](README.ru.md).
 
----
+GIDE is a reusable evolutionary optimiser built around *greedy deepening*:
+sample a population of ideas, walk greedily from the best ones by repeatedly
+moving to the best improving child, then perturb the winner and repeat
+(iterated local search).  The bundled application problem is the
+optimisation of drone-swarm tactics against an air-defence system: find the
+cheapest tactic (fewest deployed drones) whose probability of destroying
+the target reaches at least 0.95.  See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+for the full design ([Russian](docs/ARCHITECTURE.ru.md)).
 
-## Цель проекта
+## Highlights of the current design
 
-GIDE применяется к задаче **оптимизации тактики роя дронов**: найти минимальное количество БПЛА, которые с вероятностью ≥ 0.95 гарантированно поражают наземную цель, преодолевая систему ПВО.
+- **Gradient-bearing fitness.** The simulator returns a detailed result, and
+  the scalar fitness encodes (feasibility margin, drone count) lexicographically
+  instead of a flat penalty.  Moves that only increase the hit-probability
+  margin are accepted, so the search can later trade margin for fewer drones.
+  A safety margin above the 0.95 threshold protects the selection from
+  Monte Carlo noise (winner's curse).
+- **Every parameter is causal.** Scout formations and attack patterns change
+  start geometry and wave timing; scouts jam air defence and carry no warhead;
+  decoys soak up engagement channels; excessive approach speed costs terminal
+  accuracy; altitude matters through its band.
+- **Budgeted, reproducible search.** GIDE honours a hard `max_evaluations`
+  budget, stops at a target fitness, crosses plateaus with sideways moves,
+  and escapes local optima with ILS restarts.  Simulator RNG streams are
+  derived per idea, so results are independent of evaluation order.
+- **Effective-signature caching.** Tactics that are equivalent for the
+  simulator (e.g. two altitudes in the same band) share one cache entry, and
+  cache keys include the simulator configuration fingerprint.
 
----
+## Installation
 
-## Установка
+Requires Python 3.10+.
 
 ```bash
+pip install -e ".[dev]"     # package + pytest + matplotlib
+# or, without installing the package:
 pip install -r requirements.txt
 ```
 
----
+## Quick start
 
-## Запуск
+Run from the repository root (the package must be installed, or run with the
+root on `PYTHONPATH`):
 
 ```bash
-# Основной эксперимент
-python experiments/run_gide.py
+# Main optimisation run (42 by default, deterministic):
+python -m experiments.run_gide
 
-# Сравнение методов (GIDE vs Random vs GA)
-python experiments/compare_methods.py
+# Useful knobs:
+python -m experiments.run_gide --seed 7 --max-evaluations 300 --restarts 8 --no-plot
 
-# Тесты
-pytest tests/
+# Compare GIDE vs random search vs genetic algorithm under one budget:
+python -m experiments.compare_methods --budget 500 --runs 3
+
+# Plot the stored convergence curve:
+python -m experiments.plot_results
+
+# Tests:
+pytest -q
 ```
 
----
+Direct script execution (`python experiments/run_gide.py`) also works.
+`python -m experiments.run_gide --help` lists all options.
 
-## Алгоритм GIDE
+## Example result (default seed)
 
-```
-1. Генерация N начальных идей (случайные решения)
-2. Оценка всех идей симулятором (KPI)
-3. Сортировка идей по KPI
-4. Для каждой идеи (от лучшей к худшей):
-   a. УГЛУБЛЕНИЕ (Deepening):
-      - Генерируем K детей (улучшения + редкие мутации)
-      - Оцениваем детей
-      - Если лучший ребёнок лучше родителя → рекурсивно углубляемся
-      - Иначе → стоп, возвращаем лучшее найденное
-5. Возвращаем глобально лучшую идею
-```
+A default `run_gide` run finds a feasible 5-drone tactic and validates it on
+an independent simulator seed:
 
-**Ключевые свойства:**
-- 🎯 **Жадность**: всегда углубляет лучшую найденную идею
-- 🔁 **Рекурсия**: углубление идёт до исчерпания улучшений
-- 🎲 **Мутации**: случайные скачки для выхода из локальных оптимумов
-- 📦 **Кеширование**: повторные симуляции не пересчитываются
+| Parameter | Value |
+| --- | --- |
+| num_scout_drones | 1 |
+| scout_formation | wedge |
+| attack_drones | 4 |
+| attack_pattern | frontal |
+| altitude | 30.0 |
+| approach_speed | 24.57 |
+| evasion_maneuver | barrel |
+| use_decoy | True |
 
----
+- Selection estimate: P(hit) = 0.970 (200 Monte Carlo runs per evaluation)
+- Independent validation: P(hit) = 0.953, 95% CI 0.947–0.959 (5,000 runs)
+- Search cost: 158 evaluation calls, 129 unique simulations
 
-## Пример вывода
+Re-running with the same seed reproduces this result.  Exact numbers can
+drift slightly across library versions; the search/validation protocol is
+described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-```
-[GIDE] Генерация 8 начальных идей...
-[GIDE] Начальные KPI: [12, 14, 8, 1006, 1007, 10, 1005, 6]
-[GIDE] Углубление идеи #1 (KPI=6.0)...
-  [Depth 1] Улучшение: 6.0 → 5.0
-  [Depth 2] Улучшение: 5.0 → 4.0
-  [Depth 3] Нет улучшения. Стоп.
-[GIDE] Лучшая идея после углубления: KPI=4.0
+## How the algorithm works
 
-=== ЛУЧШАЯ ТАКТИКА ===
-num_scout_drones  : 2
-scout_formation   : wedge
-attack_drones     : 4
-attack_pattern    : pincer
-altitude          : 75.3
-approach_speed    : 22.1
-evasion_maneuver  : zigzag
-use_decoy         : True
-KPI (дронов)      : 4
-Вероятность поражения: 0.97
-```
+1. **Sample** `num_initial_ideas` random tactics and rank them.
+2. **Deepen** the top seeds: repeatedly generate children (local improvements,
+   plus mutations with probability `mutation_probability`) and move to the
+   best child while it improves the parent.  Equal-fitness sideways moves are
+   allowed a limited number of times to cross plateaus.
+3. **Perturb (ILS):** strongly mutate the global best and deepen again,
+   keeping the overall winner.  Phases stop when the evaluation budget is
+   exhausted or the target fitness is reached.
 
----
-
-## Структура проекта
+## Repository layout
 
 ```
-gide_project/
-├── gide/           # Ядро алгоритма (переиспользуемое)
-├── drone_problem/  # Задача роя дронов
-├── experiments/    # Скрипты экспериментов
-└── tests/          # Модульные тесты
+gide/                  Reusable optimiser core (problem-independent)
+  interfaces.py        Idea / IdeaGenerator / Simulator contracts, EvaluationResult
+  core.py              GIDE search (deepening, sideways moves, ILS, budget)
+  caching.py           Memoising simulator wrapper (effective signatures)
+  utils.py             Ranking helpers and idea signatures
+drone_problem/         Drone-swarm problem definition
+  config.py            Parameter ranges and simulator configuration
+  idea.py              DroneIdea (tactic parameters)
+  generator.py         Initial sampling, local steps, mutation, crossover
+  simulator.py         Monte Carlo air-defence simulator, fitness encoding
+  visualize.py         Trajectory plots and animation
+experiments/           Command-line experiment scripts (argparse-based)
+tests/                 pytest suite for the core, simulator, and generator
+docs/                  Architecture documentation (English + Russian)
 ```
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — design, simulator model,
+  fitness encoding, reproducibility, experiment protocol, limitations.
+- [docs/ARCHITECTURE.ru.md](docs/ARCHITECTURE.ru.md) — supplementary Russian version.
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+```
+
+CI (`.github/workflows/ci.yml`) runs the test suite on Python 3.11 and 3.12.
+Code comments and docstrings are in English throughout the codebase.

@@ -1,26 +1,49 @@
+"""Abstract interfaces of GIDE.
+
+These classes define the contract that any optimisation problem must
+implement in order to be solved by the GIDE algorithm.  A problem supplies
+ideas (candidate solutions), a generator that creates and mutates ideas,
+and a simulator that scores them.
 """
-Абстрактные интерфейсы GIDE.
-Определяют контракт для любой задачи оптимизации.
-"""
+
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from typing import Any, Dict
+from dataclasses import dataclass, field
+from typing import Any, Dict, Optional
+
+
+@dataclass(frozen=True)
+class EvaluationResult:
+    """Detailed result of scoring one idea.
+
+    Attributes:
+        fitness: Scalar score used for ranking.  Lower is better when the
+            algorithm minimises, higher is better when it maximises.  The
+            encoding of feasibility into this scalar is the simulator's
+            responsibility (see ``DroneSimulator`` for an example).
+        feasible: Whether the idea satisfies the problem constraints, if
+            the problem defines feasibility.  ``None`` when not applicable.
+        metrics: Arbitrary additional measurements (probabilities, costs,
+            constraint values) kept for reporting and analysis.
+    """
+
+    fitness: float
+    feasible: Optional[bool] = None
+    metrics: Dict[str, Any] = field(default_factory=dict)
 
 
 class Idea(ABC):
-    """
-    Абстрактное решение (идея) в пространстве поиска.
-    
-    Каждая идея — это точка в пространстве параметров задачи.
-    """
+    """A candidate solution: one point in the search space."""
 
     @abstractmethod
     def clone(self) -> "Idea":
-        """Создаёт глубокую копию идеи."""
+        """Return a deep copy of this idea."""
         ...
 
     @abstractmethod
     def to_dict(self) -> Dict[str, Any]:
-        """Сериализует идею в словарь (для кеширования и JSON-экспорта)."""
+        """Return a JSON-serialisable representation of this idea."""
         ...
 
     def __repr__(self) -> str:
@@ -28,52 +51,44 @@ class Idea(ABC):
 
 
 class IdeaGenerator(ABC):
-    """
-    Генератор идей: создаёт начальные решения и их улучшения.
-    
-    Три режима генерации позволяют GIDE исследовать пространство:
-    - широко (initial), локально (improvement), глобально (mutation).
+    """Creates initial ideas, local improvements, and mutations.
+
+    The three operations give the algorithm three search scales:
+
+    * ``generate_initial`` -- broad uniform sampling of the whole space;
+    * ``generate_improvement`` -- a small local step from a parent;
+    * ``generate_random_mutation`` -- a large perturbation used to escape
+      local optima (iterated local search restarts).
     """
 
     @abstractmethod
     def generate_initial(self) -> "Idea":
-        """Генерирует случайную начальную идею."""
+        """Generate a random initial idea."""
         ...
 
     @abstractmethod
     def generate_improvement(self, parent: "Idea") -> "Idea":
-        """
-        Генерирует улучшение родительской идеи.
-        Небольшое изменение одного-двух параметров.
-        """
+        """Generate a small local modification of ``parent``."""
         ...
 
     @abstractmethod
     def generate_random_mutation(self, parent: "Idea") -> "Idea":
-        """
-        Генерирует мутацию: радикальное изменение для выхода из локального оптимума.
-        Может вернуть полностью случайную идею или сильно изменить один параметр.
-        """
+        """Generate a strongly perturbed version of ``parent``."""
         ...
 
 
 class Simulator(ABC):
-    """
-    Симулятор: оценивает качество идеи и возвращает KPI.
-    
-    KPI = числовая оценка качества идеи.
-    По умолчанию GIDE минимизирует KPI (меньше = лучше).
-    """
+    """Scores ideas.  ``evaluate`` returns a single ranking scalar."""
 
     @abstractmethod
     def evaluate(self, idea: "Idea") -> float:
-        """
-        Оценивает идею и возвращает KPI.
-        
-        Args:
-            idea: Идея для оценки.
-            
-        Returns:
-            KPI как вещественное число. Меньше = лучше (при minimize=True).
-        """
+        """Return the fitness of ``idea`` (lower is better by default)."""
         ...
+
+    def evaluate_detailed(self, idea: "Idea") -> EvaluationResult:
+        """Return the fitness together with feasibility and metrics.
+
+        The default implementation wraps :meth:`evaluate`; simulators that
+        can report richer information should override it.
+        """
+        return EvaluationResult(fitness=float(self.evaluate(idea)))
