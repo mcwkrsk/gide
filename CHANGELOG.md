@@ -10,6 +10,11 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- (Nothing yet.)
+
+## [2.2.0] - 2026-12-26
+
+### Added
 - Sectorised air defence (per-quadrant engagement channels), finite
   interceptor stock, per-run wind and moving target, and the low-altitude
   terminal-accuracy trade-off in the simulator.
@@ -17,13 +22,14 @@ All notable changes to this project are documented here. The format follows
 - Checkpoint/resume for GIDE runs (`--checkpoint`, `--resume`).
 - LRU-bounded simulator cache (`CachingSimulator(max_size=...)`).
 - Structured logging through the `gide.core` logger.
-- Ablation study (`experiments.ablation`) and robustness/Pareto study
-  (`experiments.robustness`) with committed baseline artifacts under
-  `experiments/baseline/`.
+- Ablation study (`experiments.ablation`, 10-seed baseline) and
+  robustness/Pareto study (`experiments.robustness`) with committed
+  baseline artifacts under `experiments/baseline/`.
 - Bootstrap median confidence intervals and Mann-Whitney comparisons in the
   method comparison; IQR bands on convergence plots.
 - Console entry points: `gide-run`, `gide-compare`, `gide-plot`.
 - Coverage/ruff/mypy configuration and CI build checks; `uv.lock`.
+- MIT LICENSE and this changelog.
 
 ## [2.1.0] - 2026-12-15
 

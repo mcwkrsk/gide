@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gide"
-version = "2.1.0"
+version = "2.2.0"
 description = "GIDE (Greedy Idea Deepening Evolution) applied to drone-swarm tactic optimisation"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -9,6 +9,11 @@
 ## [Unreleased]
 
 ### Добавлено
+- (Пока ничего.)
+
+## [2.2.0] - 2026-12-26
+
+### Добавлено
 - Секторная ПВО (каналы огня по квадрантам), конечный запас перехватчиков,
   ветер и движущаяся цель по прогонам, компромисс терминальной точности
   на малой высоте в симуляторе.
@@ -16,13 +21,14 @@
 - Контрольные точки и возобновление запусков GIDE (`--checkpoint`, `--resume`).
 - Кеш симулятора с LRU-лимитом (`CachingSimulator(max_size=...)`).
 - Структурированное логирование через логгер `gide.core`.
-- Ablation-исследование (`experiments.ablation`) и исследование робастности/Pareto
-  (`experiments.robustness`) с зафиксированными baseline-артефактами в
-  `experiments/baseline/`.
+- Ablation-исследование (`experiments.ablation`, baseline на 10 seed) и
+  исследование робастности/Pareto (`experiments.robustness`) с зафиксированными
+  baseline-артефактами в `experiments/baseline/`.
 - Bootstrap-доверительные интервалы медианы и сравнения Mann-Whitney в сравнении
   методов; IQR-полосы на графиках сходимости.
 - Консольные entry-points: `gide-run`, `gide-compare`, `gide-plot`.
 - Конфигурация coverage/ruff/mypy и проверки сборки в CI; `uv.lock`.
+- Лицензия MIT и этот changelog.
 
 ## [2.1.0] - 2026-12-15
 

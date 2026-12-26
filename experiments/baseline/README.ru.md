@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | `run_gide_result.json`, `best_trajectory.png` | `python -m experiments.run_gide --output experiments/baseline/run_gide_result.json` | по умолчанию: 200 прогонов MC на вычисление, 5 000 валидационных |
 | `compare_results.json`, `convergence_comparison.png` | `python -m experiments.compare_methods --budget 150 --runs 10 --mc-runs 50 --seed 42 --output-json experiments/baseline/compare_results.json --output-plot experiments/baseline/convergence_comparison.png` | 10 запусков × 3 метода × 150 вычислений |
-| `ablation_results.json`, `ablation_results_plot.png` | `python -m experiments.ablation --budget 100 --mc-runs 50 --seeds 42 1051 2060 --output experiments/baseline/ablation_results.json` | по одному фактору за раз, 3 seed |
+| `ablation_results.json`, `ablation_results_plot.png` | `python -m experiments.ablation --budget 100 --mc-runs 50 --seeds 42 1051 2060 3069 4078 5087 6096 7105 8114 9123 --workers 2 --output experiments/baseline/ablation_results.json` | по одному фактору за раз, 10 seed |
 | `robustness_results.json`, `robustness_results_pareto.png` | `python -m experiments.robustness --validation-runs 500 --output experiments/baseline/robustness_results.json` | 24 кандидата × 4 сценария × 500 прогонов |
 
 ## Ключевые числа
@@ -37,13 +37,14 @@ U=49.0, p=0.968. При этом бюджете **статистически з�
 на уровне 0.05 нет — только благоприятный тренд против случайного поиска.
 Все методы находят выполнимые тактики, поскольку выполнимая область велика.
 
-**Ablation (бюджет 100, 3 seed).** Медианный финальный fitness по уровням:
-вероятность мутации 0→7, 0.1→7, 0.2→6, 0.4→5 (больше мутаций помогло);
-потомков 3→5, 5→6, 10→6 (больше потомков тратит фиксированный бюджет);
-глубина 3/5/8→6/6/6 (нет эффекта при этом бюджете); рестарты 0→7, 3→6, 5→6
-(рестарты ILS помогают); углубляемых стартов 1→6, 3→6, 8→7 (углубление всех
-стартов тратит бюджет). При 3 seed и грубых значениях fitness это указательные
-сигналы, а не точные оценки.
+**Ablation (бюджет 100, 10 seed).** Медианный финальный fitness по уровням:
+вероятность мутации 0/0.1/0.2/0.4→6 (эффекта не обнаружено);
+потомков 3/5/10→6 (нет эффекта); глубина 3/5/8→6 (нет эффекта); рестарты
+0→6.5, 3→6, 5→6 (рестарты ILS дают небольшое преимущество); углубляемых
+стартов 1→6, 3→6, 8→6.5 (углубление всех стартов слегка вредит). При грубых
+целочисленных значениях fitness и 10 seed исследование поддерживает два
+скромных вывода — держать рестарты ILS включёнными, не углублять все старты, —
+и показывает нечувствительность остальных гиперпараметров на этом масштабе.
 
 **Робастность (портфель кандидатов с фиксированными параметрами, 500 прогонов).**
 Самая дешёвая выполнимая тактика портфеля по сценариям: base — 6 дронов
