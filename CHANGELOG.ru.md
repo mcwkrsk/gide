@@ -11,6 +11,15 @@
 ### Добавлено
 - (Пока ничего.)
 
+## [2.3.0] - 2026-12-27
+
+### Добавлено
+- `experiments/scenario_suite.py`: 10 режимов ПВО × 2 бюджета × парные seed,
+  bootstrap-ДИ, парные тесты Wilcoxon/Mann-Whitney, win/tie/loss, symlog AUC,
+  время до первой выполнимой тактики и перенос тактик между сценариями;
+  зафиксированные результаты и выводы — `experiments/baseline/SCENARIOS.ru.md`
+  ([English](experiments/baseline/SCENARIOS.md)).
+
 ## [2.2.0] - 2026-12-26
 
 ### Добавлено

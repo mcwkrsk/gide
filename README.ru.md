@@ -66,6 +66,9 @@ python -m experiments.ablation --budget 100 --mc-runs 50 --seeds 42 1051 2060
 # Исследование робастности/Pareto по сценариям ПВО:
 python -m experiments.robustness --validation-runs 500
 
+# Бенчмарк на 10 сценариях: GIDE vs GA vs случайный поиск, парная статистика:
+python -m experiments.scenario_suite --budgets 150 500 --runs 5 --workers 4
+
 # Длинный запуск с контрольными точками, параллельными воркерами и возобновлением:
 python -m experiments.run_gide --workers 4 --checkpoint experiments/ckpt.json --max-evaluations 2000
 python -m experiments.run_gide --workers 4 --checkpoint experiments/ckpt.json --resume --max-evaluations 5000
@@ -144,7 +147,9 @@ uv.lock                Зафиксированное разрешение за�
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — основной английский вариант.
 - [experiments/baseline/README.ru.md](experiments/baseline/README.ru.md) —
   зафиксированные baseline-артефакты с полными протоколами и ключевыми числами
-  ([English](experiments/baseline/README.md)).
+  ([English](experiments/baseline/README.md)); сравнение на 10 сценариях —
+  [experiments/baseline/SCENARIOS.ru.md](experiments/baseline/SCENARIOS.ru.md)
+  ([English](experiments/baseline/SCENARIOS.md)).
 - [CHANGELOG.ru.md](CHANGELOG.ru.md) — история релизов ([English](CHANGELOG.md)).
 
 ## Разработка

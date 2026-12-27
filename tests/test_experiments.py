@@ -139,6 +139,51 @@ class TestExperimentScripts:
 
 
 # ---------------------------------------------------------------------------
+# Scenario suite (statistics helpers + smoke runs)
+# ---------------------------------------------------------------------------
+
+class TestScenarioSuite:
+    def test_wilcoxon_perfect_and_null(self):
+        from experiments.scenario_suite import wilcoxon_signed_rank, win_tie_loss
+
+        # n=5, all differences one-sided: W=0, normal approximation p~0.059
+        # (the exact two-sided p would be 0.0625; the approximation is close).
+        w_stat, p_value = wilcoxon_signed_rank([1, 2, 3, 4, 5], [6, 7, 8, 9, 10])
+        assert w_stat == 0.0
+        assert 0.04 < p_value < 0.07
+
+        # n=10, all one-sided: clearly significant.
+        _, p_strong = wilcoxon_signed_rank(
+            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        )
+        assert p_strong < 0.01
+
+        _, p_null = wilcoxon_signed_rank([5, 5, 5], [5, 5, 5])
+        assert p_null == 1.0
+
+        assert win_tie_loss([1, 5, 9], [2, 5, 3]) == {"wins": 1, "ties": 1, "losses": 1}
+
+    def test_suite_smoke_two_scenarios(self, tmp_path):
+        from experiments.scenario_suite import run_suite
+
+        out_json = str(tmp_path / "suite.json")
+        payload = run_suite([
+            "--scenarios", "base,strong_ad", "--budgets", "30",
+            "--runs", "2", "--mc-runs", "10",
+            "--validation-runs", "30",
+            "--output", out_json, "--workers", "1",
+        ])
+        assert os.path.exists(out_json)
+        assert set(payload["scenarios"]) == {"base", "strong_ad"}
+        block = payload["scenarios"]["base"]["budgets"]["30"]
+        for method in ("GIDE", "Genetic Algorithm", "Random Search"):
+            assert "median_curves" in block
+            assert block["methods"][method]["final_fitnesses"]
+        assert "Genetic Algorithm" in block["comparisons_vs_gide"]
+        assert payload["cross_scenario_transfer"]["strong_ad"]["30"]["GIDE"]["worst_case_prob"] >= 0.0
+
+
+# ---------------------------------------------------------------------------
 # Visualisation animation and console entry points
 # ---------------------------------------------------------------------------
 

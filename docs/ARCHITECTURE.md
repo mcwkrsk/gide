@@ -196,6 +196,13 @@ run's budget (the RNG stream itself is not restored).
   significant advantage at 0.05; ablation signals favour stronger mutation
   and ILS restarts; under the strong-AD scenario no portfolio candidate is
   feasible.
+- `experiments/scenario_suite.py` — the broadest comparison: 10 air-defence
+  regimes × 2 budgets × repeated paired seeds, with bootstrap CIs, paired
+  Wilcoxon/Mann-Whitney tests, win/tie/loss counts, AUC of best-fitness
+  curves, time-to-first-feasible, and cross-scenario transfer of the best
+  tactics.  Results and conclusions are in
+  `experiments/baseline/SCENARIOS.md` (no statistically significant GIDE
+  advantage over GA at 5 seeds/cell; a budget-dependent directional trend).
 - `experiments/plot_results.py` — redraws the convergence curve from a
   saved result JSON (symlog axis, since fitness spans the penalty cliff).
 

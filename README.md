@@ -69,6 +69,9 @@ python -m experiments.ablation --budget 100 --mc-runs 50 --seeds 42 1051 2060
 # Robustness/Pareto study across air-defence scenarios:
 python -m experiments.robustness --validation-runs 500
 
+# 10-scenario benchmark: GIDE vs GA vs random search, paired statistics:
+python -m experiments.scenario_suite --budgets 150 500 --runs 5 --workers 4
+
 # Long run with checkpoints, parallel workers, and resume:
 python -m experiments.run_gide --workers 4 --checkpoint experiments/ckpt.json --max-evaluations 2000
 python -m experiments.run_gide --workers 4 --checkpoint experiments/ckpt.json --resume --max-evaluations 5000
@@ -148,7 +151,9 @@ uv.lock                Locked dependency resolution (uv)
 - [docs/ARCHITECTURE.ru.md](docs/ARCHITECTURE.ru.md) — supplementary Russian version.
 - [experiments/baseline/README.md](experiments/baseline/README.md) — committed
   baseline artifacts with full protocols and headline numbers
-  ([Russian](experiments/baseline/README.ru.md)).
+  ([Russian](experiments/baseline/README.ru.md)); the 10-scenario optimiser
+  comparison lives in [experiments/baseline/SCENARIOS.md](experiments/baseline/SCENARIOS.md)
+  ([Russian](experiments/baseline/SCENARIOS.ru.md)).
 - [CHANGELOG.md](CHANGELOG.md) — release history ([Russian](CHANGELOG.ru.md)).
 
 ## Development

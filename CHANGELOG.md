@@ -12,6 +12,15 @@ All notable changes to this project are documented here. The format follows
 ### Added
 - (Nothing yet.)
 
+## [2.3.0] - 2026-12-27
+
+### Added
+- `experiments/scenario_suite.py`: 10 air-defence regimes × 2 budgets ×
+  paired seeds, with bootstrap CIs, paired Wilcoxon/Mann-Whitney tests,
+  win/tie/loss, symlog AUC, time-to-first-feasible, and cross-scenario
+  tactic transfer; committed baseline results and conclusions in
+  `experiments/baseline/SCENARIOS.md` ([Russian](experiments/baseline/SCENARIOS.ru.md)).
+
 ## [2.2.0] - 2026-12-26
 
 ### Added
