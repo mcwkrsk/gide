@@ -17,6 +17,9 @@
 | `ablation_results.json`, `ablation_results_plot.png` | `python -m experiments.ablation --budget 100 --mc-runs 50 --seeds 42 1051 2060 3069 4078 5087 6096 7105 8114 9123 --workers 2 --output experiments/baseline/ablation_results.json` | по одному фактору за раз, 10 seed |
 | `robustness_results.json`, `robustness_results_pareto.png` | `python -m experiments.robustness --validation-runs 500 --output experiments/baseline/robustness_results.json` | 24 кандидата × 4 сценария × 500 прогонов |
 
+Сравнение GIDE vs GA vs случайный поиск на десяти сценариях —
+в [SCENARIOS.ru.md](SCENARIOS.ru.md) ([English](SCENARIOS.md)).
+
 ## Ключевые числа
 
 **run_gide (seed по умолчанию).** 5 дронов (1 разведчик/wedge + 4 атакующих/swarm,

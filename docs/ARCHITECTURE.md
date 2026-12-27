@@ -202,7 +202,8 @@ run's budget (the RNG stream itself is not restored).
   curves, time-to-first-feasible, and cross-scenario transfer of the best
   tactics.  Results and conclusions are in
   `experiments/baseline/SCENARIOS.md` (no statistically significant GIDE
-  advantage over GA at 5 seeds/cell; a budget-dependent directional trend).
+  advantage over GA at 5 seeds/cell; a focused 10-seed run on the hardest
+  regime even shows GA significantly better).
 - `experiments/plot_results.py` — redraws the convergence curve from a
   saved result JSON (symlog axis, since fitness spans the penalty cliff).
 

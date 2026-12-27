@@ -18,7 +18,8 @@
   bootstrap-ДИ, парные тесты Wilcoxon/Mann-Whitney, win/tie/loss, symlog AUC,
   время до первой выполнимой тактики и перенос тактик между сценариями;
   зафиксированные результаты и выводы — `experiments/baseline/SCENARIOS.ru.md`
-  ([English](experiments/baseline/SCENARIOS.md)).
+  ([English](experiments/baseline/SCENARIOS.md)), включая фокусированную
+  проверку на 10 парных seed на самых тяжёлых режимах.
 
 ## [2.2.0] - 2026-12-26
 

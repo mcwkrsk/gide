@@ -97,10 +97,38 @@ The most robust tactics overall come from `very_strong_ad` and `nightmare`
 (worst-case P≈0.87–0.95 across all scenarios); tactics tuned on `base`
 fail badly under severe defence (worst-case P≈0.05–0.16).
 
+## High-power focused check (10 paired runs)
+
+To test whether the budget-500 trend survives more seeds, a focused run on
+the two hardest regimes was executed with 10 paired seeds, budget 500 and
+50 MC runs/evaluation:
+
+```bash
+python -m experiments.scenario_suite \
+  --scenarios nightmare,very_strong_ad --budgets 500 \
+  --runs 10 --mc-runs 50 --validation-runs 1000 --workers 4 \
+  --output experiments/baseline/scenario_high_power.json --no-plot
+```
+
+| Scenario | GIDE median (f, auc, ttf) | GA median (f, auc, ttf) | Random median | GIDE vs GA WTL | Wilcoxon p | MW p |
+| --- | --- | --- | --- | --- | --- | --- |
+| `nightmare` | 9.00 (100%, 3.144, 35.0) | 9.00 (100%, 2.972, 57.5) | 11.00 (70%) | 6/0/4 | 1.000 | 0.939 |
+| `very_strong_ad` | 11.00 (80%, 4.988, 245.5) | 9.00 (100%, 4.288, 150.0) | 1005.09 (0%) | 1/2/7 | **0.036** | **0.020** |
+
+Against Random Search GIDE is significantly better in both regimes
+(`nightmare` Wilcoxon p=0.036 / MW p=0.007; `very_strong_ad` p=0.006 /
+p=0.003).  Against GA it is indistinguishable on `nightmare` and
+**significantly worse on `very_strong_ad`**, where GA's crossover combines
+good partial tactics reliably while GIDE's greedy walks get stuck more
+often (20% infeasible runs, higher AUC, later time-to-first-feasible).
+
 ## Conclusion
 
-Across 10 scenarios × 2 budgets, **GIDE shows a budget-dependent
-directional edge over GA but no statistically proven superiority at 5
-seeds per cell**.  It reliably beats random search in hard regimes.  The
-honest scientific statement is that GIDE is a competitive alternative to
-a well-tuned GA on this problem, not a demonstrated improvement over it.
+Across 10 scenarios × 2 budgets, **GIDE has no statistically proven
+advantage over a well-tuned GA**; on the hardest regime with 10 paired
+seeds GA is significantly better.  GIDE does reliably beat random search
+in hard regimes and reaches feasibility faster on `nightmare`, but the
+honest scientific statement is: GIDE is a competitive alternative to GA
+on this problem, **not** an improvement over it.  The crossover operator
+of GA is the main reason; if GIDE is to beat GA, hybridising
+deepening with crossover is the most promising next step.

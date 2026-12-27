@@ -17,6 +17,9 @@ reproducible with the commands below (from the repository root).
 | `ablation_results.json`, `ablation_results_plot.png` | `python -m experiments.ablation --budget 100 --mc-runs 50 --seeds 42 1051 2060 3069 4078 5087 6096 7105 8114 9123 --workers 2 --output experiments/baseline/ablation_results.json` | one factor at a time, 10 seeds |
 | `robustness_results.json`, `robustness_results_pareto.png` | `python -m experiments.robustness --validation-runs 500 --output experiments/baseline/robustness_results.json` | 24 candidates × 4 scenarios × 500 runs |
 
+For the ten-scenario GIDE vs GA vs Random Search benchmark, see
+[SCENARIOS.md](SCENARIOS.md) ([Russian](SCENARIOS.ru.md)).
+
 ## Headline numbers
 
 **run_gide (default seed).** 5 drones (1 scout/wedge + 4 attackers/swarm,

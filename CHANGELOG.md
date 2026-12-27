@@ -19,7 +19,8 @@ All notable changes to this project are documented here. The format follows
   paired seeds, with bootstrap CIs, paired Wilcoxon/Mann-Whitney tests,
   win/tie/loss, symlog AUC, time-to-first-feasible, and cross-scenario
   tactic transfer; committed baseline results and conclusions in
-  `experiments/baseline/SCENARIOS.md` ([Russian](experiments/baseline/SCENARIOS.ru.md)).
+  `experiments/baseline/SCENARIOS.md` ([Russian](experiments/baseline/SCENARIOS.ru.md)),
+  including a focused 10-seed high-power check on the hardest regimes.
 
 ## [2.2.0] - 2026-12-26
 
