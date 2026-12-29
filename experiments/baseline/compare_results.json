@@ -7,49 +7,49 @@
     "GIDE": {
       "runs": [
         {
-          "final_fitness": 3.997,
+          "final_fitness": 4.997,
           "evaluations_used": 150,
-          "unique_simulations": 127,
+          "unique_simulations": 135,
           "feasible": true
         },
         {
           "final_fitness": 4.997,
           "evaluations_used": 150,
-          "unique_simulations": 116,
+          "unique_simulations": 117,
           "feasible": true
         },
         {
           "final_fitness": 5.997,
           "evaluations_used": 150,
-          "unique_simulations": 132,
+          "unique_simulations": 136,
           "feasible": true
         },
         {
           "final_fitness": 4.997,
           "evaluations_used": 150,
-          "unique_simulations": 122,
+          "unique_simulations": 129,
           "feasible": true
         },
         {
-          "final_fitness": 6.997,
+          "final_fitness": 5.999,
           "evaluations_used": 150,
-          "unique_simulations": 122,
+          "unique_simulations": 137,
           "feasible": true
         },
         {
           "final_fitness": 5.997,
           "evaluations_used": 150,
-          "unique_simulations": 118,
+          "unique_simulations": 109,
           "feasible": true
         },
         {
           "final_fitness": 4.997,
           "evaluations_used": 150,
-          "unique_simulations": 120,
+          "unique_simulations": 134,
           "feasible": true
         },
         {
-          "final_fitness": 3.997,
+          "final_fitness": 4.997,
           "evaluations_used": 150,
           "unique_simulations": 126,
           "feasible": true
@@ -57,34 +57,34 @@
         {
           "final_fitness": 4.999,
           "evaluations_used": 150,
-          "unique_simulations": 119,
+          "unique_simulations": 138,
           "feasible": true
         },
         {
           "final_fitness": 6.997,
           "evaluations_used": 150,
-          "unique_simulations": 104,
+          "unique_simulations": 135,
           "feasible": true
         }
       ],
       "final_fitnesses": [
-        3.997,
+        4.997,
         4.997,
         5.997,
         4.997,
-        6.997,
+        5.999,
         5.997,
         4.997,
-        3.997,
+        4.997,
         4.999,
         6.997
       ],
       "median_final_fitness": 4.997999999999999,
       "median_ci95": [
-        4.497,
-        6.497
+        4.997,
+        5.997999999999999
       ],
-      "best_final_fitness": 3.997,
+      "best_final_fitness": 4.997,
       "feasible_rate": 1.0
     },
     "Random Search": {
@@ -256,13 +256,13 @@
   },
   "comparisons_vs_gide": {
     "Random Search": {
-      "u_for_gide": 27.5,
-      "p_value": 0.08651677038827364,
+      "u_for_gide": 26.5,
+      "p_value": 0.07073149802428158,
       "significant_at_0.05": false
     },
     "Genetic Algorithm": {
-      "u_for_gide": 49.0,
-      "p_value": 0.9684690548721204,
+      "u_for_gide": 55.0,
+      "p_value": 0.7149711334876714,
       "significant_at_0.05": false
     }
   }

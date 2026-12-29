@@ -1,18 +1,33 @@
-"""Core GIDE algorithm: greedy idea deepening evolution.
+"""Core GIDE algorithm: crossover-assisted greedy idea deepening evolution.
 
 The search proceeds in three phases:
 
 1. Sample ``num_initial_ideas`` random ideas and rank them by fitness.
 2. Greedily deepen the best seeds: repeatedly generate children of the
-   current idea (local improvements, plus mutations with probability
-   ``mutation_probability``) and move to the best child while it improves
-   the parent.  Equal-fitness "sideways" moves are allowed a limited
-   number of times (``sideways_patience``) so the search can cross
-   plateaus instead of stopping at the first flat step.
+   current idea (local improvements, mutations, and **recombinations with
+   elite ideas**) and move to the best child while it improves the parent.
+   Equal-fitness "sideways" moves are allowed a limited number of times
+   (``sideways_patience``) so the search can cross plateaus instead of
+   stopping at the first flat step.
 3. Iterated local search (ILS): perturb the global best idea with strong
-   mutations and deepen each perturbation, keeping the overall winner.
-   This is the mechanism that escapes local optima -- a single strictly
-   greedy walk cannot.
+   mutations or elite recombinations and deepen each perturbation, keeping
+   the overall winner.  This is the mechanism that escapes local optima.
+
+Why crossover assistance: a strictly single-line descent cannot combine
+complementary strengths of two different good solutions (for example, one
+tactic's low interceptor exposure with another's terminal accuracy).
+Maintaining a diverse elite archive (best fitness slots plus genotypically
+distinct slots) and allocating a fraction of each child batch to
+``generator.crossover(parent, mate)`` gives GIDE recombination power while
+retaining greedy deepening as the primary search operator.  Local children
+use ``generator.structured_improvements`` -- a rotating, deterministic
+coordinate sweep over every parameter and both step directions -- instead
+of repeated random single-parameter guesses.  Setting
+``crossover_probability=0``, ``ils_crossover_probability=0`` and
+``structured_step_probability=0`` restores the original mutation-only GIDE
+behaviour.  An optional memetic population phase
+(``population_size > 0``) can further interleave population generations
+with deepening.
 
 Every phase honours ``max_evaluations`` (counted in calls to
 ``simulator.evaluate``; with a :class:`CachingSimulator` the number of
@@ -26,9 +41,9 @@ Optional capabilities:
   simulators (such as ``DroneSimulator``) give identical results
   regardless of which worker evaluates an idea.
 * ``checkpoint_path`` atomically writes JSON checkpoints (best idea,
-  fitness, evaluation history) after every phase; a later run with
-  ``resume=True`` restores the best idea and history and continues with
-  ILS restarts under its own (possibly larger) budget.
+  fitness, elite archive, evaluation history) after every phase; a later
+  run with ``resume=True`` restores them and continues with ILS restarts
+  under its own (possibly larger) budget.
 
 Progress is reported through the ``gide.core`` logger (structured logging;
 configure handlers/levels in the host application).  ``verbose`` maps to
@@ -64,15 +79,16 @@ def _worker_evaluate(idea: Idea) -> float:
 
 
 class GIDE:
-    """Greedy Idea Deepening Evolution optimiser.
+    """Crossover-assisted Greedy Idea Deepening Evolution optimiser.
 
     Args:
-        generator: Creates initial ideas, improvements, and mutations.
+        generator: Creates initial ideas, improvements, mutations, and
+            (optionally) crossovers.
         simulator: Scores ideas.
         num_initial_ideas: Size of the initial random sample.
         max_deepening_depth: Maximum number of greedy steps per walk.
-        mutation_probability: Probability that a child is a mutation
-            rather than a local improvement.
+        mutation_probability: Probability that a non-crossover child is a
+            mutation rather than a local improvement.
         num_children_per_step: Children evaluated at each deepening step.
         maximize_kpi: Minimise fitness when False, maximise when True.
         verbose: Log progress at INFO level when True, WARNING otherwise.
@@ -93,6 +109,37 @@ class GIDE:
         checkpoint_path: If set, atomically write JSON checkpoints here.
         resume: If True and a checkpoint file exists, restore the best
             idea/history and continue with ILS restarts.
+        crossover_probability: Probability that a deepening child is
+            produced by recombining the parent with an elite archive
+            member instead of mutation/improvement.
+        elite_pool_size: Maximum number of distinct best ideas kept in
+            the recombination archive.
+        ils_crossover_probability: Probability that an ILS restart is
+            seeded by an elite crossover instead of a random mutation.
+        crossover_polish_probability: Probability that a crossover child
+            additionally receives local improvement steps before
+            evaluation.
+        crossover_polish_steps: Number of chained local improvement steps
+            applied when polishing a crossover child.
+        elite_diversity_size: Number of archive slots reserved for
+            genotypically diverse (but reasonably fit) ideas so crossover
+            does not collapse onto a single basin.
+        restart_from_elite_probability: Probability that an ILS restart
+            starts from a fitness-biased elite instead of the global best.
+        elite_refresh_interval: Number of new distinct ideas between
+            diversity-aware archive rebuilds.
+        structured_step_probability: Probability that local deepening
+            children come from the generator's systematic coordinate
+            neighbourhood instead of random single-parameter steps.
+        population_size: Number of top elites used in memetic population
+            generations (0 disables the memetic phase).  Every second ILS
+            iteration generates crossover + local-search children for
+            these elites and deepens the best offspring, combining GA-style
+            population recombination with GIDE-style greedy deepening.
+        multi_parent_depth: Number of distinct elites merged into each
+            recombination child (1 = standard two-parent crossover).
+            Iteratively crossing with several diverse elites preserves
+            good alleles from more than two basins at once.
     """
 
     def __init__(
@@ -114,6 +161,17 @@ class GIDE:
         n_workers: int = 1,
         checkpoint_path: str | None = None,
         resume: bool = False,
+        crossover_probability: float = 0.4,
+        elite_pool_size: int = 6,
+        ils_crossover_probability: float = 0.5,
+        crossover_polish_probability: float = 0.5,
+        crossover_polish_steps: int = 1,
+        elite_diversity_size: int = 4,
+        restart_from_elite_probability: float = 0.7,
+        elite_refresh_interval: int = 10,
+        structured_step_probability: float = 1.0,
+        population_size: int = 0,
+        multi_parent_depth: int = 1,
     ) -> None:
         if num_initial_ideas < 1:
             raise ValueError("num_initial_ideas must be at least 1")
@@ -133,6 +191,29 @@ class GIDE:
             raise ValueError("num_seeds_to_deepen must be at least 1 or None")
         if n_workers < 1:
             raise ValueError("n_workers must be at least 1")
+        for name, value in (
+            ("crossover_probability", crossover_probability),
+            ("ils_crossover_probability", ils_crossover_probability),
+            ("crossover_polish_probability", crossover_polish_probability),
+            ("restart_from_elite_probability", restart_from_elite_probability),
+            ("structured_step_probability", structured_step_probability),
+        ):
+            if not 0.0 <= value <= 1.0:
+                raise ValueError(f"{name} must lie in [0, 1]")
+        if elite_pool_size < 2:
+            raise ValueError("elite_pool_size must be at least 2")
+        if elite_diversity_size < 0:
+            raise ValueError("elite_diversity_size must be non-negative")
+        if elite_pool_size + elite_diversity_size < 2:
+            raise ValueError("the elite archive must hold at least 2 ideas")
+        if crossover_polish_steps < 0:
+            raise ValueError("crossover_polish_steps must be non-negative")
+        if elite_refresh_interval < 1:
+            raise ValueError("elite_refresh_interval must be at least 1")
+        if population_size < 0:
+            raise ValueError("population_size must be non-negative")
+        if multi_parent_depth < 1:
+            raise ValueError("multi_parent_depth must be at least 1")
 
         self.generator = generator
         self.simulator = simulator
@@ -151,11 +232,27 @@ class GIDE:
         self.n_workers = n_workers
         self.checkpoint_path = checkpoint_path
         self.resume = resume
+        self.crossover_probability = crossover_probability
+        self.elite_pool_size = elite_pool_size
+        self.ils_crossover_probability = ils_crossover_probability
+        self.crossover_polish_probability = crossover_polish_probability
+        self.crossover_polish_steps = crossover_polish_steps
+        self.elite_diversity_size = elite_diversity_size
+        self.restart_from_elite_probability = restart_from_elite_probability
+        self.elite_refresh_interval = elite_refresh_interval
+        self.structured_step_probability = structured_step_probability
+        self.population_size = population_size
+        self.multi_parent_depth = multi_parent_depth
         self._executor: ProcessPoolExecutor | None = None
 
         # One entry per simulator.evaluate call, in call order.
         self.evaluation_history: list[float] = []
         self._best_so_far: float | None = None
+        # Distinct best ideas (idea, fitness), sorted best-first.
+        self.elite_pool: list[tuple[Idea, float]] = []
+        # All distinct ideas seen so far (signature -> (idea, fitness)).
+        self._seen_ideas: dict[str, tuple[Idea, float]] = {}
+        self._seen_since_refresh = 0
 
         if verbose:
             if not logging.getLogger().handlers:
@@ -250,20 +347,30 @@ class GIDE:
                     log.info("[GIDE] New global best: fitness=%.2f", global_best_kpi)
                 self._write_checkpoint("deepening", global_best_idea, global_best_kpi)
 
-        # Phase 3: iterated local search around the global best.
+        # Phase 3: memetic population generations + iterated local search.
         for restart in range(self.max_restarts):
             if self._budget_exhausted() or self._target_reached():
                 break
-            perturbed = self.generator.generate_random_mutation(global_best_idea)
-            scored = self._evaluate_and_rank([perturbed])
-            if not scored:
-                break
-            pert_idea, pert_kpi = scored[0]
+            if self.population_size > 0 and restart % 2 == 0:
+                scored = self._population_generation()
+                if not scored:
+                    break
+                pert_idea, pert_kpi = scored[0]
+                log.info(
+                    "[GIDE] Memetic generation %d: best offspring fitness=%.2f, deepening...",
+                    restart // 2 + 1, pert_kpi,
+                )
+            else:
+                perturbed = self._perturb_for_restart(global_best_idea)
+                scored = self._evaluate_and_rank([perturbed])
+                if not scored:
+                    break
+                pert_idea, pert_kpi = scored[0]
+                log.info(
+                    "[GIDE] ILS restart %d/%d: perturbed fitness=%.2f, deepening...",
+                    restart + 1, self.max_restarts, pert_kpi,
+                )
             self._update_best(pert_kpi)
-            log.info(
-                "[GIDE] ILS restart %d/%d: perturbed fitness=%.2f, deepening...",
-                restart + 1, self.max_restarts, pert_kpi,
-            )
             cand_idea, cand_kpi = self._deepen(pert_idea, pert_kpi)
             if is_better(cand_kpi, global_best_kpi, self.maximize_kpi):
                 global_best_idea, global_best_kpi = cand_idea, cand_kpi
@@ -277,7 +384,7 @@ class GIDE:
         return global_best_idea
 
     # ------------------------------------------------------------------
-    # Deepening walk
+    # Deepening walk and recombination
     # ------------------------------------------------------------------
 
     def _deepen(self, seed: Idea, seed_kpi: float) -> tuple[Idea, float]:
@@ -323,10 +430,148 @@ class GIDE:
                 break
         return current, current_kpi
 
+    def _crossover_available(self) -> bool:
+        """Return True when the generator supports idea recombination."""
+        crossover = getattr(self.generator, "crossover", None)
+        return callable(crossover) and len(self.elite_pool) >= 2
+
+    def _select_mate(self, parent: Idea, excluded: set[str] | None = None) -> Idea | None:
+        """Select a distinct, preferably genotypically different elite mate."""
+        excluded_sigs = excluded if excluded is not None else {idea_signature(parent)}
+        candidates = [
+            (idea, kpi) for idea, kpi in self.elite_pool
+            if idea_signature(idea) not in excluded_sigs
+        ]
+        if not candidates:
+            return None
+        # Bias toward distant mates so recombination explores fresh
+        # parameter combinations instead of re-crossing near-clones.
+        if len(candidates) >= 3:
+            scored = [
+                (self._parameter_distance(parent, idea) + self._rng.random() * 0.2, idea)
+                for idea, _ in candidates
+            ]
+            scored.sort(key=lambda item: item[0], reverse=True)
+            pool = [idea for _, idea in scored[: max(2, len(scored) // 2)]]
+        else:
+            pool = [idea for idea, _ in candidates]
+        return self._rng.choice(pool)
+
+    @staticmethod
+    def _parameter_distance(a: Idea, b: Idea) -> float:
+        """Normalised Hamming distance over the ideas' parameter dictionaries."""
+        da, db = a.to_dict(), b.to_dict()
+        keys = set(da) | set(db)
+        if not keys:
+            return 0.0
+        return sum(1 for key in keys if da.get(key) != db.get(key)) / len(keys)
+
+    def _crossover_child(self, parent: Idea) -> Idea | None:
+        """Produce a polished multi-parent recombination of ``parent``."""
+        if not self._crossover_available():
+            return None
+        child = parent
+        used = {idea_signature(parent)}
+        try:
+            for _ in range(self.multi_parent_depth):
+                mate = self._select_mate(child, excluded=used)
+                if mate is None:
+                    break
+                used.add(idea_signature(mate))
+                child = self.generator.crossover(child, mate)
+        except NotImplementedError:  # generator without crossover support
+            return None
+        if self._rng.random() < self.crossover_polish_probability:
+            for _ in range(self.crossover_polish_steps):
+                child = self.generator.generate_improvement(child)
+        return child
+
+    def _restart_seed(self, best: Idea) -> Idea:
+        """Choose an ILS restart base: global best or a fitness-biased elite."""
+        if (
+            self.restart_from_elite_probability > 0
+            and self.elite_pool
+            and self._rng.random() < self.restart_from_elite_probability
+        ):
+            pool_size = max(1, min(len(self.elite_pool), self.elite_pool_size))
+            return self._rng.choice(self.elite_pool[:pool_size])[0]
+        return best
+
+    def _perturb_for_restart(self, best: Idea) -> Idea:
+        """Seed an ILS restart by elite crossover or a random mutation."""
+        base = self._restart_seed(best)
+        if self._rng.random() < self.ils_crossover_probability:
+            child = self._crossover_child(base)
+            if child is not None:
+                # Add a small perturbation so restarts do not collapse to
+                # an already-evaluated elite combination.
+                if self._rng.random() < 0.5:
+                    child = self.generator.generate_random_mutation(child)
+                return child
+        return self.generator.generate_random_mutation(base)
+
+    def _population_generation(self) -> list[tuple[Idea, float]]:
+        """Evaluate crossover + local-search offspring for the top elites.
+
+        Each elite contributes one recombination child (polished by local
+        steps) and one local/mutation child.  The batch is scored and
+        ranked together, then the best offspring is greedily deepened by
+        the caller.  This gives GIDE population-level diversity without
+        giving up greedy intensification.
+        """
+        elites = self.elite_pool[: min(self.population_size, len(self.elite_pool))]
+        batch: list[Idea] = []
+        for parent, _ in elites:
+            if self._budget_exhausted():
+                break
+            cross = self._crossover_child(parent)
+            if cross is not None:
+                batch.append(cross)
+            if self._rng.random() < self.mutation_probability:
+                batch.append(self.generator.generate_random_mutation(parent))
+            elif self._rng.random() < self.structured_step_probability:
+                structured = getattr(self.generator, "structured_improvements", None)
+                if callable(structured):
+                    try:
+                        batch.extend(structured(parent, 1))
+                    except NotImplementedError:
+                        batch.append(self.generator.generate_improvement(parent))
+                else:
+                    batch.append(self.generator.generate_improvement(parent))
+            else:
+                batch.append(self.generator.generate_improvement(parent))
+        return self._evaluate_and_rank(batch)
+
     def _generate_children(self, parent: Idea) -> list[Idea]:
-        """Generate ``num_children_per_step`` children of ``parent``."""
+        """Generate ``num_children_per_step`` children with exact allocation.
+
+        ``crossover_probability`` sets the number of elite-recombination
+        children; the remaining slots are filled by systematic coordinate
+        neighbours (with probability ``structured_step_probability``) or
+        by the generator's random improvement/mutation operators.
+        """
+        n_cross = round(self.num_children_per_step * self.crossover_probability)
         children: list[Idea] = []
-        for _ in range(self.num_children_per_step):
+        for _ in range(n_cross):
+            child = self._crossover_child(parent)
+            if child is not None:
+                children.append(child)
+
+        n_local = self.num_children_per_step - len(children)
+        if (
+            n_local > 1
+            and self.structured_step_probability > 0
+            and self._rng.random() < self.structured_step_probability
+        ):
+            structured = getattr(self.generator, "structured_improvements", None)
+            if callable(structured):
+                try:
+                    children.extend(structured(parent, n_local))
+                    return children
+                except NotImplementedError:
+                    pass
+
+        for _ in range(n_local):
             if self._rng.random() < self.mutation_probability:
                 children.append(self.generator.generate_random_mutation(parent))
             else:
@@ -356,7 +601,44 @@ class GIDE:
                 kpi = float(self.simulator.evaluate(idea))
                 self.evaluation_history.append(kpi)
                 scored.append((idea, kpi))
+        self._update_elite_pool(scored)
         return sort_ideas(scored, self.maximize_kpi)
+
+    def _update_elite_pool(self, scored: list[tuple[Idea, float]]) -> None:
+        """Maintain a diversity-aware recombination archive.
+
+        ``elite_pool_size`` slots hold the best distinct ideas; when
+        ``elite_diversity_size > 0``, additional slots hold the most
+        genotypically distinct ideas among the best ``archive_candidates``
+        seen so far.  The archive is rebuilt lazily every
+        ``elite_refresh_interval`` new ideas to bound overhead.
+        """
+        for idea, kpi in scored:
+            sig = idea_signature(idea)
+            if sig not in self._seen_ideas:
+                self._seen_ideas[sig] = (idea, kpi)
+                self._seen_since_refresh += 1
+
+        if self._seen_since_refresh < self.elite_refresh_interval and len(self.elite_pool) >= 2:
+            return
+        self._seen_since_refresh = 0
+
+        ranked = sort_ideas(list(self._seen_ideas.values()), self.maximize_kpi)
+        chosen = ranked[: self.elite_pool_size]
+        if self.elite_diversity_size > 0:
+            archive_candidates = ranked[: max(self.elite_pool_size + self.elite_diversity_size * 4, 40)]
+            while len(chosen) < self.elite_pool_size + self.elite_diversity_size and archive_candidates:
+                best_candidate = max(
+                    archive_candidates,
+                    key=lambda item: min(
+                        (self._parameter_distance(item[0], existing[0]) for existing in chosen),
+                        default=1.0,
+                    ),
+                )
+                if best_candidate not in chosen:
+                    chosen.append(best_candidate)
+                archive_candidates.remove(best_candidate)
+        self.elite_pool = chosen
 
     def _update_best(self, kpi: float) -> None:
         if self._best_so_far is None or is_better(kpi, self._best_so_far, self.maximize_kpi):
@@ -380,11 +662,15 @@ class GIDE:
         if not self.checkpoint_path:
             return
         payload = {
-            "version": 1,
+            "version": 3,
             "stage": stage,
             "maximize_kpi": self.maximize_kpi,
             "best_fitness": float(best_kpi),
             "best_idea": best_idea.to_dict(),
+            "elite_pool": [
+                {"idea": idea.to_dict(), "fitness": float(kpi)}
+                for idea, kpi in self.elite_pool
+            ],
             "evaluation_history": list(self.evaluation_history),
             "evaluations_used": self.evaluations_used,
         }
@@ -405,6 +691,10 @@ class GIDE:
             raise RuntimeError("generator does not support idea_from_dict()")
         idea = idea_from_dict(payload["best_idea"])  # may raise NotImplementedError
         self.evaluation_history = [float(v) for v in payload.get("evaluation_history", [])]
+        self.elite_pool = [
+            (idea_from_dict(entry["idea"]), float(entry["fitness"]))
+            for entry in payload.get("elite_pool", [])
+        ]
         best_kpi = float(payload["best_fitness"])
         self._best_so_far = best_kpi
         return idea, best_kpi

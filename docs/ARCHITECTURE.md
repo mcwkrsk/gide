@@ -10,7 +10,7 @@ The code is split into a problem-independent core and one concrete problem.
 | Layer | Implementation | Responsibility |
 | --- | --- | --- |
 | Contract | `gide/interfaces.py` | `Idea`, `IdeaGenerator`, `Simulator`, `EvaluationResult` |
-| Search | `gide/core.py` | `GIDE`: sampling, greedy deepening, sideways moves, ILS restarts, budget |
+| Search | `gide/core.py` | `GIDE`: sampling, crossover-assisted greedy deepening, diverse elite archive, structured coordinate steps, ILS restarts, budget |
 | Caching | `gide/caching.py` | `CachingSimulator`: memoisation by effective signature + config fingerprint |
 | Problem | `drone_problem/` | Tactic parameters, generation operators, Monte Carlo simulator, fitness |
 
@@ -23,19 +23,38 @@ in the encoding of that scalar — see section 3.
 ## 2. Search procedure (`GIDE.run`)
 
 1. **Initial sample.** `num_initial_ideas` ideas are generated and ranked.
-2. **Greedy deepening.** Seeds are walked one by one (top
-   `num_seeds_to_deepen`, or all).  Each step generates
-   `num_children_per_step` children — local improvements, plus full
-   mutations with probability `mutation_probability` — and moves to the
-   best child while it strictly improves the parent.  Equal-fitness
-   children may be accepted as *sideways moves* up to `sideways_patience`
-   times (signatures are tracked, so cycles are impossible).  A walk ends
-   at the first non-improving step, at `max_deepening_depth`, or when the
-   budget runs out.
-3. **Iterated local search.** The global best is strongly perturbed
-   (`generate_random_mutation`), deepened, and kept if it wins.
+2. **Diverse elite archive.** `GIDE` keeps the top `elite_pool_size`
+   distinct ideas by fitness plus `elite_diversity_size` genotypically
+   distinct ideas (greedy max-min Hamming distance over parameter dicts)
+   among the best evaluated candidates, rebuilt lazily every
+   `elite_refresh_interval` new distinct ideas.  This supplies genuinely
+   different recombination partners instead of near-clones.
+3. **Crossover-assisted greedy deepening.** Seeds are walked one by one
+   (top `num_seeds_to_deepen`, or all).  Each step allocates
+   `round(num_children_per_step * crossover_probability)` children to
+   recombination (`generator.crossover(parent, mate)` with a diverse elite
+   mate, plus optional local polish) and the remaining slots to local
+   search: with probability `structured_step_probability` the generator's
+   `structured_improvements` sweeps parameters in a rotating order and
+   alternating direction (so every coordinate and direction is covered
+   evenly); otherwise random improvement/mutation is used.  The walk
+   moves to the best child while it strictly improves the parent,
+   accepting up to `sideways_patience` equal-fitness sideways moves
+   (signatures tracked, so cycles are impossible).  A walk ends at the
+   first non-improving step, at `max_deepening_depth`, or when the budget
+   runs out.
+4. **Iterated local search (ILS).** A restart base is drawn from the global
+   best or a fitness-biased elite (`restart_from_elite_probability`), then
+   perturbed either by elite crossover (`ils_crossover_probability`) or by
+   `generate_random_mutation`, deepened, and kept if it wins.
    `max_restarts` bounds this phase; a finite `max_evaluations` budget
-   bounds it absolutely.
+   bounds it absolutely.  When `population_size > 0`, every second phase
+   additionally runs a memetic population generation (crossover + local
+   child per elite) before deepening its best offspring.
+
+Setting `crossover_probability=0`, `ils_crossover_probability=0` and
+`structured_step_probability=0` recovers the legacy mutation-only GIDE
+(used as the ``GIDE-Legacy`` control in the scenario suite).
 
 Stopping: the budget counts `simulator.evaluate` calls.  With
 `CachingSimulator`, the number of *real* simulations is the miss count
@@ -201,9 +220,10 @@ run's budget (the RNG stream itself is not restored).
   Wilcoxon/Mann-Whitney tests, win/tie/loss counts, AUC of best-fitness
   curves, time-to-first-feasible, and cross-scenario transfer of the best
   tactics.  Results and conclusions are in
-  `experiments/baseline/SCENARIOS.md` (no statistically significant GIDE
-  advantage over GA at 5 seeds/cell; a focused 10-seed run on the hardest
-  regime even shows GA significantly better).
+  `experiments/baseline/SCENARIOS.md` (GIDE 3.0: no significant advantage
+  at budget 150, significant wins vs GA at budget 500 on the hardest
+  regimes, and a 10-seed held-out confirmation including the Legacy
+  control).
 - `experiments/plot_results.py` — redraws the convergence curve from a
   saved result JSON (symlog axis, since fitness spans the penalty cliff).
 

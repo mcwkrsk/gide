@@ -26,21 +26,21 @@
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 6.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 7,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 1051,
-            "final_fitness": 3.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 4,
+            "total_drones": 5,
             "evaluations_used": 100,
-            "unique_simulations": 4
+            "unique_simulations": 3
           },
           {
             "seed": 2060,
@@ -49,7 +49,7 @@
             "hit_probability": 1.0,
             "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 3
+            "unique_simulations": 4
           },
           {
             "seed": 3069,
@@ -57,17 +57,17 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
-            "evaluations_used": 100,
+            "evaluations_used": 96,
             "unique_simulations": 4
           },
           {
             "seed": 4078,
-            "final_fitness": 5.997,
+            "final_fitness": 6.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
+            "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 4
+            "unique_simulations": 3
           },
           {
             "seed": 5087,
@@ -80,12 +80,12 @@
           },
           {
             "seed": 6096,
-            "final_fitness": 3.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 4,
+            "hit_probability": 1.0,
+            "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 3
+            "unique_simulations": 4
           },
           {
             "seed": 7105,
@@ -93,48 +93,11 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
-            "evaluations_used": 86,
-            "unique_simulations": 4
-          },
-          {
-            "seed": 8114,
-            "final_fitness": 5.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 100,
-            "unique_simulations": 4
-          },
-          {
-            "seed": 9123,
-            "final_fitness": 5.999,
-            "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 6,
-            "evaluations_used": 96,
-            "unique_simulations": 4
-          }
-        ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.5973999999999995,
-        "feasible_rate": 1.0,
-        "mean_hit_probability": 0.9960000000000001,
-        "mean_evaluations_used": 98.2,
-        "mean_unique_simulations": 3.7
-      },
-      "0.1": {
-        "runs": [
-          {
-            "seed": 42,
-            "final_fitness": 6.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 7,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
-            "seed": 1051,
+            "seed": 8114,
             "final_fitness": 4.999,
             "feasible": true,
             "hit_probability": 0.98,
@@ -143,21 +106,58 @@
             "unique_simulations": 3
           },
           {
-            "seed": 2060,
-            "final_fitness": 7.997,
+            "seed": 9123,
+            "final_fitness": 6.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 8,
+            "total_drones": 7,
+            "evaluations_used": 100,
+            "unique_simulations": 4
+          }
+        ],
+        "median_final_fitness": 5.497999999999999,
+        "mean_final_fitness": 5.8972,
+        "feasible_rate": 1.0,
+        "mean_hit_probability": 0.998,
+        "mean_evaluations_used": 99.6,
+        "mean_unique_simulations": 3.5
+      },
+      "0.1": {
+        "runs": [
+          {
+            "seed": 42,
+            "final_fitness": 4.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
-            "seed": 3069,
-            "final_fitness": 5.997,
+            "seed": 1051,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
+            "total_drones": 5,
             "evaluations_used": 100,
+            "unique_simulations": 3
+          },
+          {
+            "seed": 2060,
+            "final_fitness": 6.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 7,
+            "evaluations_used": 100,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 3069,
+            "final_fitness": 4.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 5,
+            "evaluations_used": 96,
             "unique_simulations": 4
           },
           {
@@ -166,8 +166,8 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 7,
-            "evaluations_used": 96,
-            "unique_simulations": 4
+            "evaluations_used": 100,
+            "unique_simulations": 3
           },
           {
             "seed": 5087,
@@ -176,14 +176,14 @@
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 100,
-            "unique_simulations": 3
+            "unique_simulations": 4
           },
           {
             "seed": 6096,
-            "final_fitness": 3.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 4,
+            "hit_probability": 1.0,
+            "total_drones": 7,
             "evaluations_used": 100,
             "unique_simulations": 4
           },
@@ -193,52 +193,52 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
-            "evaluations_used": 61,
-            "unique_simulations": 4
+            "evaluations_used": 100,
+            "unique_simulations": 3
           },
           {
             "seed": 8114,
-            "final_fitness": 5.997,
+            "final_fitness": 4.999,
             "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 6,
+            "hit_probability": 0.98,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 9123,
-            "final_fitness": 5.997,
+            "final_fitness": 6.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 76,
+            "total_drones": 7,
+            "evaluations_used": 100,
             "unique_simulations": 4
           }
         ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.9974,
+        "median_final_fitness": 5.497999999999999,
+        "mean_final_fitness": 5.8972,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 0.9960000000000001,
-        "mean_evaluations_used": 93.3,
+        "mean_hit_probability": 0.998,
+        "mean_evaluations_used": 99.6,
         "mean_unique_simulations": 3.5
       },
       "0.2": {
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 3.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 4,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 1051,
-            "final_fitness": 5.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 6,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
@@ -253,21 +253,21 @@
           },
           {
             "seed": 3069,
-            "final_fitness": 5.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 100,
-            "unique_simulations": 3
+            "total_drones": 5,
+            "evaluations_used": 96,
+            "unique_simulations": 4
           },
           {
             "seed": 4078,
-            "final_fitness": 6.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
+            "hit_probability": 1.0,
             "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 4
+            "unique_simulations": 3
           },
           {
             "seed": 5087,
@@ -276,25 +276,25 @@
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 100,
-            "unique_simulations": 2
+            "unique_simulations": 4
           },
           {
             "seed": 6096,
+            "final_fitness": 6.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 7,
+            "evaluations_used": 100,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 7105,
             "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
-          },
-          {
-            "seed": 7105,
-            "final_fitness": 3.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 4,
-            "evaluations_used": 100,
-            "unique_simulations": 4
           },
           {
             "seed": 8114,
@@ -311,27 +311,27 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 7,
-            "evaluations_used": 91,
+            "evaluations_used": 100,
             "unique_simulations": 4
           }
         ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.6978,
+        "median_final_fitness": 5.497999999999999,
+        "mean_final_fitness": 5.8972,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 0.992,
-        "mean_evaluations_used": 99.1,
-        "mean_unique_simulations": 3.3
+        "mean_hit_probability": 0.998,
+        "mean_evaluations_used": 99.6,
+        "mean_unique_simulations": 3.5
       },
       "0.4": {
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 7.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 8,
+            "total_drones": 5,
             "evaluations_used": 100,
-            "unique_simulations": 4
+            "unique_simulations": 3
           },
           {
             "seed": 1051,
@@ -339,32 +339,32 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
-            "evaluations_used": 91,
+            "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 2060,
-            "final_fitness": 4.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 5,
+            "hit_probability": 1.0,
+            "total_drones": 7,
             "evaluations_used": 100,
             "unique_simulations": 4
           },
           {
             "seed": 3069,
-            "final_fitness": 5.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 100,
+            "total_drones": 5,
+            "evaluations_used": 96,
             "unique_simulations": 4
           },
           {
             "seed": 4078,
-            "final_fitness": 6.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
+            "hit_probability": 1.0,
             "total_drones": 7,
             "evaluations_used": 100,
             "unique_simulations": 3
@@ -376,16 +376,16 @@
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 100,
-            "unique_simulations": 3
+            "unique_simulations": 4
           },
           {
             "seed": 6096,
-            "final_fitness": 5.997,
+            "final_fitness": 6.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
+            "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 3
+            "unique_simulations": 4
           },
           {
             "seed": 7105,
@@ -398,29 +398,29 @@
           },
           {
             "seed": 8114,
-            "final_fitness": 5.999,
+            "final_fitness": 4.999,
             "feasible": true,
             "hit_probability": 0.98,
-            "total_drones": 6,
-            "evaluations_used": 76,
-            "unique_simulations": 4
+            "total_drones": 5,
+            "evaluations_used": 100,
+            "unique_simulations": 3
           },
           {
             "seed": 9123,
-            "final_fitness": 5.997,
+            "final_fitness": 6.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
+            "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 3
+            "unique_simulations": 4
           }
         ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.9976,
+        "median_final_fitness": 5.497999999999999,
+        "mean_final_fitness": 5.8972,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 0.994,
-        "mean_evaluations_used": 96.7,
-        "mean_unique_simulations": 3.4
+        "mean_hit_probability": 0.998,
+        "mean_evaluations_used": 99.6,
+        "mean_unique_simulations": 3.5
       }
     },
     "children": {
@@ -428,15 +428,42 @@
         "runs": [
           {
             "seed": 42,
+            "final_fitness": 4.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 5,
+            "evaluations_used": 80,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 1051,
+            "final_fitness": 4.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 5,
+            "evaluations_used": 62,
+            "unique_simulations": 3
+          },
+          {
+            "seed": 2060,
             "final_fitness": 4.999,
             "feasible": true,
             "hit_probability": 0.98,
             "total_drones": 5,
-            "evaluations_used": 68,
-            "unique_simulations": 3
+            "evaluations_used": 59,
+            "unique_simulations": 4
           },
           {
-            "seed": 1051,
+            "seed": 3069,
+            "final_fitness": 5.999,
+            "feasible": true,
+            "hit_probability": 0.98,
+            "total_drones": 6,
+            "evaluations_used": 53,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 4078,
             "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
@@ -445,57 +472,30 @@
             "unique_simulations": 4
           },
           {
-            "seed": 2060,
-            "final_fitness": 6.997,
+            "seed": 5087,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 7,
-            "evaluations_used": 86,
-            "unique_simulations": 4
-          },
-          {
-            "seed": 3069,
-            "final_fitness": 5.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 6,
+            "total_drones": 5,
             "evaluations_used": 71,
             "unique_simulations": 4
           },
           {
-            "seed": 4078,
-            "final_fitness": 5.999,
-            "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 6,
-            "evaluations_used": 53,
-            "unique_simulations": 4
-          },
-          {
-            "seed": 5087,
+            "seed": 6096,
             "final_fitness": 6.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 7,
-            "evaluations_used": 62,
-            "unique_simulations": 4
-          },
-          {
-            "seed": 6096,
-            "final_fitness": 4.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 5,
-            "evaluations_used": 65,
+            "evaluations_used": 83,
             "unique_simulations": 4
           },
           {
             "seed": 7105,
-            "final_fitness": 4.997,
+            "final_fitness": 3.999,
             "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 5,
-            "evaluations_used": 47,
+            "hit_probability": 0.98,
+            "total_drones": 4,
+            "evaluations_used": 53,
             "unique_simulations": 4
           },
           {
@@ -513,34 +513,34 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 7,
-            "evaluations_used": 56,
-            "unique_simulations": 3
+            "evaluations_used": 68,
+            "unique_simulations": 4
           }
         ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.8974,
+        "median_final_fitness": 4.997999999999999,
+        "mean_final_fitness": 5.4976,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 0.9960000000000001,
-        "mean_evaluations_used": 63.5,
-        "mean_unique_simulations": 3.8
+        "mean_hit_probability": 0.994,
+        "mean_evaluations_used": 65.6,
+        "mean_unique_simulations": 3.9
       },
       "5": {
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 3.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 4,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 1051,
-            "final_fitness": 5.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 6,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
@@ -555,21 +555,21 @@
           },
           {
             "seed": 3069,
-            "final_fitness": 5.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 100,
-            "unique_simulations": 3
+            "total_drones": 5,
+            "evaluations_used": 96,
+            "unique_simulations": 4
           },
           {
             "seed": 4078,
-            "final_fitness": 6.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
+            "hit_probability": 1.0,
             "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 4
+            "unique_simulations": 3
           },
           {
             "seed": 5087,
@@ -578,25 +578,25 @@
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 100,
-            "unique_simulations": 2
+            "unique_simulations": 4
           },
           {
             "seed": 6096,
+            "final_fitness": 6.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 7,
+            "evaluations_used": 100,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 7105,
             "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
-          },
-          {
-            "seed": 7105,
-            "final_fitness": 3.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 4,
-            "evaluations_used": 100,
-            "unique_simulations": 4
           },
           {
             "seed": 8114,
@@ -613,30 +613,39 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 7,
-            "evaluations_used": 91,
+            "evaluations_used": 100,
             "unique_simulations": 4
           }
         ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.6978,
+        "median_final_fitness": 5.497999999999999,
+        "mean_final_fitness": 5.8972,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 0.992,
-        "mean_evaluations_used": 99.1,
-        "mean_unique_simulations": 3.3
+        "mean_hit_probability": 0.998,
+        "mean_evaluations_used": 99.6,
+        "mean_unique_simulations": 3.5
       },
       "10": {
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 5.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 1
           },
           {
             "seed": 1051,
+            "final_fitness": 4.999,
+            "feasible": true,
+            "hit_probability": 0.98,
+            "total_drones": 5,
+            "evaluations_used": 100,
+            "unique_simulations": 1
+          },
+          {
+            "seed": 2060,
             "final_fitness": 5.997,
             "feasible": true,
             "hit_probability": 1.0,
@@ -645,20 +654,11 @@
             "unique_simulations": 1
           },
           {
-            "seed": 2060,
-            "final_fitness": 6.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 7,
-            "evaluations_used": 100,
-            "unique_simulations": 1
-          },
-          {
             "seed": 3069,
-            "final_fitness": 4.997,
+            "final_fitness": 5.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 5,
+            "total_drones": 6,
             "evaluations_used": 100,
             "unique_simulations": 1
           },
@@ -691,38 +691,38 @@
           },
           {
             "seed": 7105,
-            "final_fitness": 3.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 4,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 8114,
+            "final_fitness": 7.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 8,
+            "evaluations_used": 100,
+            "unique_simulations": 1
+          },
+          {
+            "seed": 9123,
             "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 1
-          },
-          {
-            "seed": 9123,
-            "final_fitness": 5.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 100,
-            "unique_simulations": 3
           }
         ],
         "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.7972,
+        "mean_final_fitness": 5.8972,
         "feasible_rate": 1.0,
         "mean_hit_probability": 0.998,
         "mean_evaluations_used": 100.0,
-        "mean_unique_simulations": 1.4
+        "mean_unique_simulations": 1.2
       }
     },
     "depth": {
@@ -730,20 +730,20 @@
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 4.999,
-            "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 5,
-            "evaluations_used": 86,
-            "unique_simulations": 3
-          },
-          {
-            "seed": 1051,
             "final_fitness": 5.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 96,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 1051,
+            "final_fitness": 4.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 5,
+            "evaluations_used": 91,
             "unique_simulations": 4
           },
           {
@@ -752,38 +752,20 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 7,
-            "evaluations_used": 91,
+            "evaluations_used": 100,
             "unique_simulations": 4
           },
           {
             "seed": 3069,
-            "final_fitness": 5.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 96,
-            "unique_simulations": 3
-          },
-          {
-            "seed": 4078,
-            "final_fitness": 6.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 7,
+            "total_drones": 5,
             "evaluations_used": 81,
             "unique_simulations": 4
           },
           {
-            "seed": 5087,
-            "final_fitness": 5.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 91,
-            "unique_simulations": 4
-          },
-          {
-            "seed": 6096,
+            "seed": 4078,
             "final_fitness": 6.997,
             "feasible": true,
             "hit_probability": 1.0,
@@ -792,16 +774,7 @@
             "unique_simulations": 4
           },
           {
-            "seed": 7105,
-            "final_fitness": 4.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 5,
-            "evaluations_used": 86,
-            "unique_simulations": 4
-          },
-          {
-            "seed": 8114,
+            "seed": 5087,
             "final_fitness": 5.997,
             "feasible": true,
             "hit_probability": 1.0,
@@ -810,39 +783,66 @@
             "unique_simulations": 4
           },
           {
-            "seed": 9123,
-            "final_fitness": 6.997,
+            "seed": 6096,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 7,
-            "evaluations_used": 76,
+            "total_drones": 5,
+            "evaluations_used": 91,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 7105,
+            "final_fitness": 4.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 5,
+            "evaluations_used": 81,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 8114,
+            "final_fitness": 3.999,
+            "feasible": true,
+            "hit_probability": 0.98,
+            "total_drones": 4,
+            "evaluations_used": 96,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 9123,
+            "final_fitness": 5.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 6,
+            "evaluations_used": 91,
             "unique_simulations": 4
           }
         ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 6.1972,
+        "median_final_fitness": 5.497,
+        "mean_final_fitness": 5.5972,
         "feasible_rate": 1.0,
         "mean_hit_probability": 0.998,
-        "mean_evaluations_used": 89.9,
-        "mean_unique_simulations": 3.8
+        "mean_evaluations_used": 92.3,
+        "mean_unique_simulations": 4.0
       },
       "5": {
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 3.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 4,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 1051,
-            "final_fitness": 5.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 6,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
@@ -857,21 +857,21 @@
           },
           {
             "seed": 3069,
-            "final_fitness": 5.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 100,
-            "unique_simulations": 3
+            "total_drones": 5,
+            "evaluations_used": 96,
+            "unique_simulations": 4
           },
           {
             "seed": 4078,
-            "final_fitness": 6.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
+            "hit_probability": 1.0,
             "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 4
+            "unique_simulations": 3
           },
           {
             "seed": 5087,
@@ -880,25 +880,25 @@
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 100,
-            "unique_simulations": 2
+            "unique_simulations": 4
           },
           {
             "seed": 6096,
+            "final_fitness": 6.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 7,
+            "evaluations_used": 100,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 7105,
             "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
-          },
-          {
-            "seed": 7105,
-            "final_fitness": 3.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 4,
-            "evaluations_used": 100,
-            "unique_simulations": 4
           },
           {
             "seed": 8114,
@@ -915,63 +915,63 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 7,
-            "evaluations_used": 91,
+            "evaluations_used": 100,
             "unique_simulations": 4
           }
         ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.6978,
+        "median_final_fitness": 5.497999999999999,
+        "mean_final_fitness": 5.8972,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 0.992,
-        "mean_evaluations_used": 99.1,
-        "mean_unique_simulations": 3.3
+        "mean_hit_probability": 0.998,
+        "mean_evaluations_used": 99.6,
+        "mean_unique_simulations": 3.5
       },
       "8": {
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 3.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 4,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 1051,
-            "final_fitness": 5.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 6,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 2060,
-            "final_fitness": 5.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 6,
+            "hit_probability": 1.0,
+            "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 3
+            "unique_simulations": 4
           },
           {
             "seed": 3069,
+            "final_fitness": 4.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 5,
+            "evaluations_used": 96,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 4078,
             "final_fitness": 5.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 100,
             "unique_simulations": 3
-          },
-          {
-            "seed": 4078,
-            "final_fitness": 6.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 7,
-            "evaluations_used": 96,
-            "unique_simulations": 4
           },
           {
             "seed": 5087,
@@ -980,51 +980,51 @@
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 100,
-            "unique_simulations": 2
+            "unique_simulations": 4
           },
           {
             "seed": 6096,
-            "final_fitness": 5.997,
+            "final_fitness": 6.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
+            "total_drones": 7,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 7105,
-            "final_fitness": 3.999,
-            "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 4,
-            "evaluations_used": 100,
-            "unique_simulations": 4
-          },
-          {
-            "seed": 8114,
-            "final_fitness": 5.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 91,
-            "unique_simulations": 4
-          },
-          {
-            "seed": 9123,
             "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
-            "evaluations_used": 96,
+            "evaluations_used": 100,
+            "unique_simulations": 3
+          },
+          {
+            "seed": 8114,
+            "final_fitness": 4.999,
+            "feasible": true,
+            "hit_probability": 0.98,
+            "total_drones": 5,
+            "evaluations_used": 100,
+            "unique_simulations": 3
+          },
+          {
+            "seed": 9123,
+            "final_fitness": 6.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 7,
+            "evaluations_used": 100,
             "unique_simulations": 4
           }
         ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.597799999999999,
+        "median_final_fitness": 5.497999999999999,
+        "mean_final_fitness": 5.7972,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 0.992,
-        "mean_evaluations_used": 98.3,
-        "mean_unique_simulations": 3.3
+        "mean_hit_probability": 0.998,
+        "mean_evaluations_used": 99.6,
+        "mean_unique_simulations": 3.4
       }
     },
     "restarts": {
@@ -1032,20 +1032,20 @@
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 6.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 7,
-            "evaluations_used": 68,
+            "total_drones": 5,
+            "evaluations_used": 73,
             "unique_simulations": 1
           },
           {
             "seed": 1051,
-            "final_fitness": 6.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 7,
-            "evaluations_used": 58,
+            "total_drones": 5,
+            "evaluations_used": 63,
             "unique_simulations": 1
           },
           {
@@ -1059,20 +1059,20 @@
           },
           {
             "seed": 3069,
-            "final_fitness": 5.997,
+            "final_fitness": 5.999,
             "feasible": true,
-            "hit_probability": 1.0,
+            "hit_probability": 0.98,
             "total_drones": 6,
-            "evaluations_used": 58,
+            "evaluations_used": 38,
             "unique_simulations": 1
           },
           {
             "seed": 4078,
-            "final_fitness": 7.997,
+            "final_fitness": 6.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 8,
-            "evaluations_used": 33,
+            "total_drones": 7,
+            "evaluations_used": 78,
             "unique_simulations": 1
           },
           {
@@ -1086,28 +1086,28 @@
           },
           {
             "seed": 6096,
-            "final_fitness": 5.997,
+            "final_fitness": 6.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 78,
+            "total_drones": 7,
+            "evaluations_used": 58,
             "unique_simulations": 1
           },
           {
             "seed": 7105,
-            "final_fitness": 3.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 4,
-            "evaluations_used": 53,
+            "total_drones": 5,
+            "evaluations_used": 63,
             "unique_simulations": 1
           },
           {
             "seed": 8114,
-            "final_fitness": 5.997,
+            "final_fitness": 4.999,
             "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 6,
+            "hit_probability": 0.98,
+            "total_drones": 5,
             "evaluations_used": 63,
             "unique_simulations": 1
           },
@@ -1117,34 +1117,34 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 7,
-            "evaluations_used": 38,
+            "evaluations_used": 48,
             "unique_simulations": 1
           }
         ],
-        "median_final_fitness": 6.497,
-        "mean_final_fitness": 6.497,
+        "median_final_fitness": 5.997999999999999,
+        "mean_final_fitness": 6.0973999999999995,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 1.0,
-        "mean_evaluations_used": 57.0,
+        "mean_hit_probability": 0.9960000000000001,
+        "mean_evaluations_used": 60.5,
         "mean_unique_simulations": 1.0
       },
       "3": {
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 3.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 4,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 1051,
-            "final_fitness": 5.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 6,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
@@ -1159,21 +1159,21 @@
           },
           {
             "seed": 3069,
-            "final_fitness": 5.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 100,
-            "unique_simulations": 3
+            "total_drones": 5,
+            "evaluations_used": 96,
+            "unique_simulations": 4
           },
           {
             "seed": 4078,
-            "final_fitness": 6.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
+            "hit_probability": 1.0,
             "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 4
+            "unique_simulations": 3
           },
           {
             "seed": 5087,
@@ -1182,25 +1182,25 @@
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 100,
-            "unique_simulations": 2
+            "unique_simulations": 4
           },
           {
             "seed": 6096,
+            "final_fitness": 6.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 7,
+            "evaluations_used": 100,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 7105,
             "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
-          },
-          {
-            "seed": 7105,
-            "final_fitness": 3.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 4,
-            "evaluations_used": 100,
-            "unique_simulations": 4
           },
           {
             "seed": 8114,
@@ -1217,34 +1217,34 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 7,
-            "evaluations_used": 91,
+            "evaluations_used": 100,
             "unique_simulations": 4
           }
         ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.6978,
+        "median_final_fitness": 5.497999999999999,
+        "mean_final_fitness": 5.8972,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 0.992,
-        "mean_evaluations_used": 99.1,
-        "mean_unique_simulations": 3.3
+        "mean_hit_probability": 0.998,
+        "mean_evaluations_used": 99.6,
+        "mean_unique_simulations": 3.5
       },
       "5": {
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 3.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 4,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 1051,
-            "final_fitness": 5.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 6,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
@@ -1259,21 +1259,21 @@
           },
           {
             "seed": 3069,
-            "final_fitness": 5.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
+            "total_drones": 5,
             "evaluations_used": 100,
-            "unique_simulations": 3
+            "unique_simulations": 5
           },
           {
             "seed": 4078,
-            "final_fitness": 6.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
+            "hit_probability": 1.0,
             "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 4
+            "unique_simulations": 3
           },
           {
             "seed": 5087,
@@ -1282,25 +1282,25 @@
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 100,
-            "unique_simulations": 2
+            "unique_simulations": 4
           },
           {
             "seed": 6096,
+            "final_fitness": 6.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 7,
+            "evaluations_used": 100,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 7105,
             "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
-          },
-          {
-            "seed": 7105,
-            "final_fitness": 3.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 4,
-            "evaluations_used": 100,
-            "unique_simulations": 4
           },
           {
             "seed": 8114,
@@ -1321,12 +1321,12 @@
             "unique_simulations": 4
           }
         ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.6978,
+        "median_final_fitness": 5.497999999999999,
+        "mean_final_fitness": 5.8972,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 0.992,
+        "mean_hit_probability": 0.998,
         "mean_evaluations_used": 100.0,
-        "mean_unique_simulations": 3.3
+        "mean_unique_simulations": 3.6
       }
     },
     "seeds_to_deepen": {
@@ -1334,11 +1334,11 @@
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 4.997,
+            "final_fitness": 5.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 5,
-            "evaluations_used": 91,
+            "total_drones": 6,
+            "evaluations_used": 86,
             "unique_simulations": 4
           },
           {
@@ -1352,46 +1352,46 @@
           },
           {
             "seed": 2060,
-            "final_fitness": 5.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 86,
-            "unique_simulations": 4
-          },
-          {
-            "seed": 3069,
             "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
+            "evaluations_used": 91,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 3069,
+            "final_fitness": 5.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 6,
             "evaluations_used": 66,
             "unique_simulations": 4
           },
           {
             "seed": 4078,
-            "final_fitness": 6.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
+            "hit_probability": 1.0,
             "total_drones": 7,
-            "evaluations_used": 86,
+            "evaluations_used": 91,
             "unique_simulations": 4
           },
           {
             "seed": 5087,
-            "final_fitness": 5.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 66,
+            "total_drones": 5,
+            "evaluations_used": 81,
             "unique_simulations": 3
           },
           {
             "seed": 6096,
-            "final_fitness": 5.997,
+            "final_fitness": 3.999,
             "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 6,
+            "hit_probability": 0.98,
+            "total_drones": 4,
             "evaluations_used": 81,
             "unique_simulations": 4
           },
@@ -1410,7 +1410,7 @@
             "feasible": true,
             "hit_probability": 0.98,
             "total_drones": 6,
-            "evaluations_used": 76,
+            "evaluations_used": 96,
             "unique_simulations": 4
           },
           {
@@ -1424,29 +1424,29 @@
           }
         ],
         "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.8974,
+        "mean_final_fitness": 5.6974,
         "feasible_rate": 1.0,
         "mean_hit_probability": 0.9960000000000001,
-        "mean_evaluations_used": 78.0,
+        "mean_evaluations_used": 82.0,
         "mean_unique_simulations": 3.9
       },
       "3": {
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 3.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 4,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
           {
             "seed": 1051,
-            "final_fitness": 5.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 6,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
           },
@@ -1461,21 +1461,21 @@
           },
           {
             "seed": 3069,
-            "final_fitness": 5.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 6,
-            "evaluations_used": 100,
-            "unique_simulations": 3
+            "total_drones": 5,
+            "evaluations_used": 96,
+            "unique_simulations": 4
           },
           {
             "seed": 4078,
-            "final_fitness": 6.999,
+            "final_fitness": 6.997,
             "feasible": true,
-            "hit_probability": 0.98,
+            "hit_probability": 1.0,
             "total_drones": 7,
             "evaluations_used": 100,
-            "unique_simulations": 4
+            "unique_simulations": 3
           },
           {
             "seed": 5087,
@@ -1484,25 +1484,25 @@
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 100,
-            "unique_simulations": 2
+            "unique_simulations": 4
           },
           {
             "seed": 6096,
+            "final_fitness": 6.997,
+            "feasible": true,
+            "hit_probability": 1.0,
+            "total_drones": 7,
+            "evaluations_used": 100,
+            "unique_simulations": 4
+          },
+          {
+            "seed": 7105,
             "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 3
-          },
-          {
-            "seed": 7105,
-            "final_fitness": 3.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 4,
-            "evaluations_used": 100,
-            "unique_simulations": 4
           },
           {
             "seed": 8114,
@@ -1519,61 +1519,61 @@
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 7,
-            "evaluations_used": 91,
+            "evaluations_used": 100,
             "unique_simulations": 4
           }
         ],
-        "median_final_fitness": 5.997,
-        "mean_final_fitness": 5.6978,
+        "median_final_fitness": 5.497999999999999,
+        "mean_final_fitness": 5.8972,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 0.992,
-        "mean_evaluations_used": 99.1,
-        "mean_unique_simulations": 3.3
+        "mean_hit_probability": 0.998,
+        "mean_evaluations_used": 99.6,
+        "mean_unique_simulations": 3.5
       },
       "8": {
         "runs": [
           {
             "seed": 42,
-            "final_fitness": 6.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 7,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 1
           },
           {
             "seed": 1051,
-            "final_fitness": 6.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 7,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 1
           },
           {
             "seed": 2060,
-            "final_fitness": 6.999,
+            "final_fitness": 4.997,
             "feasible": true,
-            "hit_probability": 0.98,
-            "total_drones": 7,
+            "hit_probability": 1.0,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 1
           },
           {
             "seed": 3069,
-            "final_fitness": 5.997,
+            "final_fitness": 4.999,
             "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 6,
+            "hit_probability": 0.98,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 1
           },
           {
             "seed": 4078,
-            "final_fitness": 6.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 7,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 1
           },
@@ -1597,36 +1597,36 @@
           },
           {
             "seed": 7105,
-            "final_fitness": 3.997,
+            "final_fitness": 4.997,
             "feasible": true,
             "hit_probability": 1.0,
-            "total_drones": 4,
+            "total_drones": 5,
             "evaluations_used": 100,
             "unique_simulations": 1
           },
           {
             "seed": 8114,
+            "final_fitness": 4.999,
+            "feasible": true,
+            "hit_probability": 0.98,
+            "total_drones": 5,
+            "evaluations_used": 100,
+            "unique_simulations": 1
+          },
+          {
+            "seed": 9123,
             "final_fitness": 5.997,
             "feasible": true,
             "hit_probability": 1.0,
             "total_drones": 6,
             "evaluations_used": 100,
             "unique_simulations": 1
-          },
-          {
-            "seed": 9123,
-            "final_fitness": 6.997,
-            "feasible": true,
-            "hit_probability": 1.0,
-            "total_drones": 7,
-            "evaluations_used": 100,
-            "unique_simulations": 1
           }
         ],
-        "median_final_fitness": 6.497,
-        "mean_final_fitness": 6.2972,
+        "median_final_fitness": 4.997999999999999,
+        "mean_final_fitness": 5.2974,
         "feasible_rate": 1.0,
-        "mean_hit_probability": 0.998,
+        "mean_hit_probability": 0.9960000000000001,
         "mean_evaluations_used": 100.0,
         "mean_unique_simulations": 1.0
       }

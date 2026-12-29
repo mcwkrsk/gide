@@ -12,6 +12,29 @@ All notable changes to this project are documented here. The format follows
 ### Added
 - (Nothing yet.)
 
+## [3.0.0] - 2026-12-27
+
+### Changed
+- GIDE is now **crossover-assisted** (default on): a diversity-aware elite
+  archive supplies recombination partners for deepening children and ILS
+  restarts; local children use a structured rotating coordinate sweep
+  covering every parameter and both directions instead of repeated random
+  single-parameter guesses.  Legacy mutation-only behaviour is available
+  by setting crossover/structured probabilities to zero (`GIDE-Legacy`
+  control in the scenario suite).
+- All committed baseline artifacts regenerated with 3.0.0, including the
+  ``GIDE-Legacy`` control in scenario comparisons.  See
+  `experiments/baseline/SCENARIOS.md` for the statistical comparison with
+  the genetic algorithm.
+
+### Added
+- Optional `IdeaGenerator.structured_improvements` and `crossover` hooks
+  with graceful fallback for generators that omit them; multi-parent
+  recombination (`multi_parent_depth`) and optional memetic population
+  generations (`population_size > 0`); diversity-preserving v3 checkpoints.
+- New CLI knobs in `experiments.scenario_suite.py` for the crossover,
+  archive, and local-search hyperparameters.
+
 ## [2.3.0] - 2026-12-27
 
 ### Added

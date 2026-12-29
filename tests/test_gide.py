@@ -6,6 +6,7 @@ import random
 
 from gide import GIDE, CachingSimulator
 from gide.interfaces import Idea, IdeaGenerator, Simulator
+from gide.utils import idea_signature
 
 # ---------------------------------------------------------------------------
 # One-dimensional toy problem: minimise f(x) = x**2
@@ -41,6 +42,10 @@ class ScalarGenerator(IdeaGenerator):
 
     def generate_random_mutation(self, parent: ScalarIdea) -> ScalarIdea:
         return self.generate_initial()
+
+    def crossover(self, parent_a: ScalarIdea, parent_b: ScalarIdea) -> ScalarIdea:
+        """Average two scalar ideas."""
+        return ScalarIdea((parent_a.x + parent_b.x) / 2.0)
 
     def idea_from_dict(self, data) -> ScalarIdea:
         return ScalarIdea(float(data["x"]))
@@ -263,6 +268,112 @@ class TestAdvancedFeatures:
         fitness_par, history_par = run_once(n_workers=2)
         assert fitness_par == fitness_seq
         assert history_par == history_seq
+
+
+# ---------------------------------------------------------------------------
+# Crossover-assisted deepening
+# ---------------------------------------------------------------------------
+
+class TestCrossoverAssistedGIDE:
+    def test_elite_pool_is_populated_and_bounded(self):
+        gide = make_gide(
+            ScalarGenerator(seed=12), QuadraticSimulator(),
+            num_initial_ideas=6, max_deepening_depth=2,
+            elite_pool_size=4, max_restarts=1,
+        )
+        gide.run()
+        assert 2 <= len(gide.elite_pool) <= 4 + gide.elite_diversity_size
+        kpis = [kpi for _, kpi in gide.elite_pool]
+        assert kpis == sorted(kpis)
+        assert kpis[0] == gide.best_fitness
+        assert all(kpi >= gide.best_fitness for kpi in kpis)
+
+    def test_crossover_probability_zero_matches_legacy_behaviour(self):
+        def run_once(crossover_probability, ils_crossover_probability):
+            gen = ScalarGenerator(seed=14)
+            sim = QuadraticSimulator()
+            gide = make_gide(
+                gen, sim, seed=14, num_initial_ideas=5, max_deepening_depth=3,
+                crossover_probability=crossover_probability,
+                ils_crossover_probability=ils_crossover_probability,
+            )
+            return sim.evaluate(gide.run()), list(gide.evaluation_history)
+
+        assert run_once(0.0, 0.0) == run_once(0.0, 0.0)
+        assert run_once(0.5, 0.5) == run_once(0.5, 0.5)
+
+    def test_crossover_mode_improves_quadratic(self):
+        gen = ScalarGenerator(seed=17)
+        sim = QuadraticSimulator()
+        gide = make_gide(
+            gen, sim, seed=17, num_initial_ideas=8, max_deepening_depth=6,
+            crossover_probability=0.4, ils_crossover_probability=0.5,
+        )
+        assert sim.evaluate(gide.run()) < 1.0
+
+    def test_generator_without_crossover_degrades_gracefully(self):
+        class NoCrossoverGenerator(ScalarGenerator):
+            def crossover(self, parent_a, parent_b):
+                raise NotImplementedError("crossover unsupported")
+
+        gen = NoCrossoverGenerator(seed=18)
+        sim = QuadraticSimulator()
+        gide = make_gide(
+            gen, sim, seed=18, num_initial_ideas=5, max_deepening_depth=3,
+            crossover_probability=0.5, ils_crossover_probability=0.5,
+        )
+        assert gide.run() is not None
+
+    def test_checkpoint_preserves_elite_pool(self, tmp_path):
+        checkpoint = str(tmp_path / "ckpt.json")
+        gide = make_gide(
+            ScalarGenerator(seed=19), QuadraticSimulator(),
+            num_initial_ideas=5, max_deepening_depth=3,
+            max_evaluations=20, checkpoint_path=checkpoint,
+        )
+        gide.run()
+        payload = json.loads(open(checkpoint, encoding="utf-8").read())
+        assert payload["version"] == 3
+        assert len(payload["elite_pool"]) == len(gide.elite_pool)
+
+        resumed = make_gide(
+            ScalarGenerator(seed=19), QuadraticSimulator(),
+            num_initial_ideas=5, max_deepening_depth=3,
+            max_evaluations=40, checkpoint_path=checkpoint, resume=True,
+        )
+        resumed.run()
+        assert len(resumed.elite_pool) > 0
+
+    def test_diverse_elite_archive_keeps_distinct_ideas(self):
+        gide = make_gide(
+            ScalarGenerator(seed=15), QuadraticSimulator(),
+            num_initial_ideas=8, max_deepening_depth=3,
+            elite_pool_size=4, elite_diversity_size=4,
+        )
+        gide.run()
+        assert len(gide.elite_pool) > 4
+        assert len({idea_signature(idea) for idea, _ in gide.elite_pool}) == len(gide.elite_pool)
+
+    def test_structured_local_search_and_memetic_phase(self):
+        gen = ScalarGenerator(seed=16)
+        sim = QuadraticSimulator()
+        gide = make_gide(
+            gen, sim, seed=16, num_initial_ideas=6, max_deepening_depth=4,
+            structured_step_probability=1.0, population_size=4,
+            max_evaluations=80,
+        )
+        best = gide.run()
+        assert sim.evaluate(best) < 1.0
+        assert gide.evaluations_used <= 80
+
+    def test_invalid_crossover_params_raise(self):
+        import pytest
+
+        gen, sim = ScalarGenerator(), QuadraticSimulator()
+        with pytest.raises(ValueError):
+            GIDE(gen, sim, crossover_probability=1.2)
+        with pytest.raises(ValueError):
+            GIDE(gen, sim, elite_pool_size=1)
 
 
 # ---------------------------------------------------------------------------

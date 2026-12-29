@@ -50,6 +50,8 @@ class DroneIdeaGenerator(IdeaGenerator):
                 self._param_types[name] = "integer"
             else:
                 self._param_types[name] = "continuous"
+        self._coord_cursor = 0
+        self._direction = 1
 
     # -- IdeaGenerator interface -------------------------------------------
 
@@ -84,14 +86,62 @@ class DroneIdeaGenerator(IdeaGenerator):
         child.params[name] = value
         return child
 
+    def structured_improvements(self, parent: Idea, count: int) -> list[Idea]:
+        """Produce ``count`` systematic single-parameter neighbours.
+
+        A rotating cursor visits parameters in order and alternates the
+        step direction across calls, so every coordinate and direction is
+        covered evenly without wasting evaluations on repeated random
+        choices.  Steps at a range boundary point inward.
+        """
+        drone_parent = cast(DroneIdea, parent)
+        names = list(self.param_ranges.keys())
+        children: list[Idea] = []
+        for i in range(count):
+            name = names[(self._coord_cursor + i) % len(names)]
+            direction = self._direction if ((self._coord_cursor + i) // len(names)) % 2 == 0 else -self._direction
+            child = drone_parent.clone()
+            child.params[name] = self._step_in_direction(name, drone_parent.params[name], direction)
+            children.append(child)
+        self._coord_cursor = (self._coord_cursor + count) % len(names)
+        self._direction *= -1
+        return children
+
+    def _step_in_direction(self, param_name: str, current_value: Any, direction: int) -> Any:
+        """Step one parameter in ``direction`` (+1/-1), respecting bounds."""
+        spec = self.param_ranges[param_name]
+        ptype = self._param_types[param_name]
+
+        if ptype == "categorical":
+            if len(spec) == 1:
+                return current_value
+            idx = spec.index(current_value)
+            return spec[(idx + direction) % len(spec)]
+
+        lo, hi = spec
+        if ptype == "integer":
+            if current_value <= lo:
+                direction = 1
+            elif current_value >= hi:
+                direction = -1
+            return max(lo, min(hi, int(current_value) + direction))
+
+        step = (hi - lo) * self.improvement_step_fraction
+        if current_value <= lo:
+            direction = 1
+        elif current_value >= hi:
+            direction = -1
+        return round(max(lo, min(hi, float(current_value) + direction * step)), 2)
+
     def idea_from_dict(self, data: dict[str, Any]) -> DroneIdea:
         """Rebuild a tactic from its ``to_dict`` representation."""
         return DroneIdea(dict(data))
 
-    def crossover(self, parent_a: DroneIdea, parent_b: DroneIdea) -> DroneIdea:
+    def crossover(self, parent_a: Idea, parent_b: Idea) -> DroneIdea:
         """Uniform crossover: each parameter taken from either parent."""
+        a, b = cast(DroneIdea, parent_a), cast(DroneIdea, parent_b)
         params = {
-            name: (parent_a.params[name] if self._rng.random() < 0.5 else parent_b.params[name])
+            name: (a.params[name] if self._rng.random() < 0.5 else b.params[name])
             for name in self.param_ranges
         }
         return DroneIdea(params)

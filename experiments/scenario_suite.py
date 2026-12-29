@@ -137,21 +137,37 @@ def genetic_algorithm(generator, simulator, budget: int, rng: random.Random,
     return curve[:budget], best_idea
 
 
-def run_gide_method(generator, simulator, budget: int, seed: int, n_workers: int) -> tuple[list[float], DroneIdea]:
+def run_gide_method(
+    generator, simulator, budget: int, seed: int, n_workers: int,
+    crossover_probability: float = 0.4, ils_crossover_probability: float = 0.5,
+    elite_pool_size: int = 6, crossover_polish_steps: int = 1,
+    elite_diversity_size: int = 4, restart_from_elite_probability: float = 0.7,
+    structured_step_probability: float = 1.0,
+    children_per_step: int = 5, max_deepening_depth: int = 5, num_seeds_to_deepen: int = 3,
+    multi_parent_depth: int = 1,
+) -> tuple[list[float], DroneIdea]:
     gide = GIDE(
         generator=generator,
         simulator=simulator,
         num_initial_ideas=8,
-        max_deepening_depth=5,
         mutation_probability=0.2,
-        num_children_per_step=5,
+        num_children_per_step=children_per_step,
+        max_deepening_depth=max_deepening_depth,
         maximize_kpi=False,
         verbose=False,
         max_evaluations=budget,
         max_restarts=1000,
-        num_seeds_to_deepen=3,
+        num_seeds_to_deepen=num_seeds_to_deepen,
         rng=random.Random(seed + 777),
         n_workers=n_workers,
+        crossover_probability=crossover_probability,
+        ils_crossover_probability=ils_crossover_probability,
+        elite_pool_size=elite_pool_size,
+        crossover_polish_steps=crossover_polish_steps,
+        elite_diversity_size=elite_diversity_size,
+        restart_from_elite_probability=restart_from_elite_probability,
+        structured_step_probability=structured_step_probability,
+        multi_parent_depth=multi_parent_depth,
     )
     best_idea = cast(DroneIdea, gide.run())
     curve = gide.get_convergence_curve()
@@ -233,7 +249,18 @@ def scenario_config(overrides: dict, mc_runs: int) -> dict:
 
 
 def run_scenario(name: str, budgets: Sequence[int], runs: int, seed_base: int,
-                 mc_runs: int, n_workers: int) -> dict:
+                 mc_runs: int, n_workers: int, include_legacy: bool = True,
+                 crossover_probability: float = 0.4,
+                 ils_crossover_probability: float = 0.5,
+                 elite_pool_size: int = 6,
+                 crossover_polish_steps: int = 1,
+                 elite_diversity_size: int = 4,
+                 restart_from_elite_probability: float = 0.7,
+                 structured_step_probability: float = 1.0,
+                 children_per_step: int = 5,
+                 max_deepening_depth: int = 5,
+                 num_seeds_to_deepen: int = 3,
+                 multi_parent_depth: int = 1) -> dict:
     print(f"\n### Scenario: {name} ({SCENARIO_DIFFICULTY.get(name, 'custom')}) overrides={SCENARIOS[name]}")
     scenario_result: dict[str, object] = {
         "overrides": SCENARIOS[name],
@@ -253,7 +280,20 @@ def run_scenario(name: str, budgets: Sequence[int], runs: int, seed_base: int,
             # --- GIDE ---
             gen = DroneIdeaGenerator(rng=random.Random(seed))
             cached = CachingSimulator(DroneSimulator(config=config, seed=seed))
-            curve, idea = run_gide_method(gen, cached, budget, seed, n_workers)
+            curve, idea = run_gide_method(
+                gen, cached, budget, seed, n_workers,
+                crossover_probability=crossover_probability,
+                ils_crossover_probability=ils_crossover_probability,
+                elite_pool_size=elite_pool_size,
+                crossover_polish_steps=crossover_polish_steps,
+                elite_diversity_size=elite_diversity_size,
+                restart_from_elite_probability=restart_from_elite_probability,
+                structured_step_probability=structured_step_probability,
+                children_per_step=children_per_step,
+                max_deepening_depth=max_deepening_depth,
+                num_seeds_to_deepen=num_seeds_to_deepen,
+                multi_parent_depth=multi_parent_depth,
+            )
             method_data.setdefault("GIDE", {"curves": [], "finals": [], "aucs": [], "ttf": []})
             method_data["GIDE"]["curves"].append(curve)
             method_data["GIDE"]["finals"].append(float(curve[-1]) if curve else float("inf"))
@@ -263,6 +303,24 @@ def run_scenario(name: str, budgets: Sequence[int], runs: int, seed_base: int,
             prev = best_tactics.get("GIDE")
             if prev is None or float(curve[-1]) < prev["fitness"]:
                 best_tactics["GIDE"] = {"idea": idea, "fitness": float(curve[-1])}
+
+            # --- GIDE-Legacy (mutation-only: crossover disabled) ---
+            if include_legacy:
+                gen = DroneIdeaGenerator(rng=random.Random(seed))
+                cached = CachingSimulator(DroneSimulator(config=config, seed=seed))
+                curve, idea = run_gide_method(
+                    gen, cached, budget, seed, n_workers,
+                    crossover_probability=0.0, ils_crossover_probability=0.0,
+                )
+                method_data.setdefault("GIDE-Legacy", {"curves": [], "finals": [], "aucs": [], "ttf": []})
+                method_data["GIDE-Legacy"]["curves"].append(curve)
+                method_data["GIDE-Legacy"]["finals"].append(float(curve[-1]) if curve else float("inf"))
+                metrics = curve_metrics(curve, budget)
+                method_data["GIDE-Legacy"]["aucs"].append(metrics["auc_symlog"])
+                method_data["GIDE-Legacy"]["ttf"].append(metrics["evals_to_feasible"])
+                prev = best_tactics.get("GIDE-Legacy")
+                if prev is None or float(curve[-1]) < prev["fitness"]:
+                    best_tactics["GIDE-Legacy"] = {"idea": idea, "fitness": float(curve[-1])}
 
             # --- Random Search ---
             gen = DroneIdeaGenerator(rng=random.Random(seed))
@@ -314,7 +372,12 @@ def run_scenario(name: str, budgets: Sequence[int], runs: int, seed_base: int,
 
         # Paired comparisons vs GIDE.
         comparisons: dict[str, dict] = {}
-        for other in ("Genetic Algorithm", "Random Search"):
+        others = ("Genetic Algorithm", "GIDE-Legacy", "Random Search") if include_legacy else (
+            "Genetic Algorithm", "Random Search"
+        )
+        for other in others:
+            if other not in method_data:
+                continue
             u_stat, mw_p = mann_whitney_u(method_data["GIDE"]["finals"], method_data[other]["finals"])
             w_stat, wilcoxon_p = wilcoxon_signed_rank(method_data["GIDE"]["finals"], method_data[other]["finals"])
             wtl = win_tie_loss(method_data["GIDE"]["finals"], method_data[other]["finals"])
@@ -408,6 +471,18 @@ def parse_args(argv=None):
         help="comma-separated subset of: " + ", ".join(SCENARIOS),
     )
     parser.add_argument("--validation-runs", type=int, default=2000, help="runs for cross-scenario tactic validation")
+    parser.add_argument("--no-legacy", action="store_true", help="skip the mutation-only GIDE-Legacy control")
+    parser.add_argument("--crossover-probability", type=float, default=0.4)
+    parser.add_argument("--ils-crossover-probability", type=float, default=0.5)
+    parser.add_argument("--elite-pool-size", type=int, default=6)
+    parser.add_argument("--crossover-polish-steps", type=int, default=1)
+    parser.add_argument("--elite-diversity-size", type=int, default=4)
+    parser.add_argument("--restart-from-elite-probability", type=float, default=0.7)
+    parser.add_argument("--structured-step-probability", type=float, default=1.0)
+    parser.add_argument("--children", type=int, default=5)
+    parser.add_argument("--depth", type=int, default=5)
+    parser.add_argument("--seeds-to-deepen", type=int, default=3)
+    parser.add_argument("--multi-parent-depth", type=int, default=1)
     here = os.path.dirname(os.path.abspath(__file__))
     parser.add_argument("--output", default=os.path.join(here, "scenario_suite_results.json"))
     parser.add_argument("--no-plot", action="store_true")
@@ -430,7 +505,21 @@ def run_suite(argv=None):
 
     results: dict[str, dict] = {}
     for name in names:
-        results[name] = run_scenario(name, args.budgets, args.runs, args.seed, args.mc_runs, args.workers)
+        results[name] = run_scenario(
+            name, args.budgets, args.runs, args.seed, args.mc_runs, args.workers,
+            include_legacy=not args.no_legacy,
+            crossover_probability=args.crossover_probability,
+            ils_crossover_probability=args.ils_crossover_probability,
+            elite_pool_size=args.elite_pool_size,
+            crossover_polish_steps=args.crossover_polish_steps,
+            elite_diversity_size=args.elite_diversity_size,
+            restart_from_elite_probability=args.restart_from_elite_probability,
+            structured_step_probability=args.structured_step_probability,
+            children_per_step=args.children,
+            max_deepening_depth=args.depth,
+            num_seeds_to_deepen=args.seeds_to_deepen,
+            multi_parent_depth=args.multi_parent_depth,
+        )
 
     transfer = validate_tactics_transfer(results, args.validation_runs, args.seed)
 
@@ -443,6 +532,20 @@ def run_suite(argv=None):
         "budgets": list(args.budgets),
         "runs_per_method": args.runs,
         "mc_runs_per_evaluation": args.mc_runs,
+        "include_legacy": not args.no_legacy,
+        "gide_hyperparameters": {
+            "crossover_probability": args.crossover_probability,
+            "ils_crossover_probability": args.ils_crossover_probability,
+            "elite_pool_size": args.elite_pool_size,
+            "crossover_polish_steps": args.crossover_polish_steps,
+            "elite_diversity_size": args.elite_diversity_size,
+            "restart_from_elite_probability": args.restart_from_elite_probability,
+            "structured_step_probability": args.structured_step_probability,
+            "children_per_step": args.children,
+            "max_deepening_depth": args.depth,
+            "num_seeds_to_deepen": args.seeds_to_deepen,
+            "multi_parent_depth": args.multi_parent_depth,
+        },
         "scenarios": results,
         "cross_scenario_transfer": transfer,
     }
@@ -466,8 +569,13 @@ def _plot_summary(results: dict[str, dict], transfer: dict, budgets: Sequence[in
         import matplotlib.pyplot as plt
 
         scenarios = list(results.keys())
-        methods = ["GIDE", "Genetic Algorithm", "Random Search"]
-        colors_map = {"GIDE": "#44ff88", "Genetic Algorithm": "#4488ff", "Random Search": "#ff6644"}
+        methods = ["GIDE", "GIDE-Legacy", "Genetic Algorithm", "Random Search"]
+        colors_map = {
+            "GIDE": "#44ff88",
+            "GIDE-Legacy": "#99cc88",
+            "Genetic Algorithm": "#4488ff",
+            "Random Search": "#ff6644",
+        }
 
         fig, axes = plt.subplots(1, 2, figsize=(15, 5), gridspec_kw={"width_ratios": [1.6, 1]})
         fig.patch.set_facecolor("#0d1117")

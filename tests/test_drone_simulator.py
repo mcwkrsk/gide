@@ -326,6 +326,46 @@ class TestIdeaAndGenerator:
                 diffs = sum(1 for k in parent.params if parent.params[k] != child.params[k])
                 assert 1 <= diffs <= 2
 
+    def test_structured_improvements_cover_parameters_and_directions(self):
+        parent = make_idea(altitude=60.0, approach_speed=20.0, attack_drones=5)
+        gen = DroneIdeaGenerator(rng=random.Random(0))
+        first = gen.structured_improvements(parent, 8)
+        second = gen.structured_improvements(parent, 8)
+        assert len(first) == len(second) == 8
+        # Each single-parameter neighbour differs in exactly one parameter.
+        for child in first + second:
+            diffs = [k for k in parent.params if parent.params[k] != child.params[k]]
+            assert len(diffs) == 1
+        # Consecutive calls alternate the direction for the same coordinates.
+        children_1 = {k: v for child in first for k, v in child.params.items() if parent.params[k] != v}
+        children_2 = {k: v for child in second for k, v in child.params.items() if parent.params[k] != v}
+        assert set(children_1) == set(parent.params)
+        assert all(children_1[k] != children_2[k] for k in ("altitude", "approach_speed"))
+
+    def test_structured_improvements_respect_boundaries(self):
+        at_hi = make_idea(
+            num_scout_drones=4, scout_formation="random", attack_drones=8,
+            attack_pattern="swarm", altitude=100.0, approach_speed=30.0,
+            evasion_maneuver="barrel", use_decoy=True,
+        )
+        at_lo = make_idea(
+            num_scout_drones=1, scout_formation="line", attack_drones=2,
+            attack_pattern="frontal", altitude=30.0, approach_speed=10.0,
+            evasion_maneuver="none", use_decoy=False,
+        )
+        from drone_problem.config import PARAM_RANGES
+
+        gen = DroneIdeaGenerator(rng=random.Random(0))
+        for parent in (at_lo, at_hi):
+            for child in gen.structured_improvements(parent, 8):
+                for name, spec in PARAM_RANGES.items():
+                    value = child.params[name]
+                    if isinstance(spec, list):
+                        assert value in spec
+                    else:
+                        lo, hi = spec
+                        assert lo <= value <= hi
+
     def test_generator_is_reproducible_with_seeded_rng(self):
         gen_a = DroneIdeaGenerator(rng=random.Random(3))
         gen_b = DroneIdeaGenerator(rng=random.Random(3))

@@ -22,32 +22,33 @@ For the ten-scenario GIDE vs GA vs Random Search benchmark, see
 
 ## Headline numbers
 
-**run_gide (default seed).** 5 drones (1 scout/wedge + 4 attackers/swarm,
-altitude 36.54 m, speed 17.11 m/s, barrel, decoy on); selection P(hit)=0.980;
-independent validation P(hit)=0.980, 95% CI 0.976–0.984 (5,000 runs);
-148 evaluation calls, 124 unique simulations.
+**run_gide (default seed, GIDE 3.0).** 5 drones (1 scout/line + 4 attackers/flank,
+altitude 45.3 m, speed 14.7 m/s, barrel, decoy on); selection P(hit)=0.990;
+independent validation P(hit)=0.981, 95% CI 0.977–0.984 (5,000 runs);
+173 evaluation calls, 156 unique simulations.
 
-**Method comparison (budget 150, 10 runs).**
+**Method comparison (budget 150, 10 runs, GIDE 3.0).**
 
 | Method | Median fitness | Bootstrap 95% CI | Best | Feasible |
 | --- | --- | --- | --- | --- |
-| GIDE | 5.00 | 4.50–6.50 | 4.00 | 100% |
+| GIDE (3.0) | 5.00 | 5.00–6.00 | 5.00 | 100% |
 | Random Search | 6.00 | 6.00–6.50 | 5.00 | 100% |
 | Genetic Algorithm | 5.50 | 5.00–6.00 | 4.00 | 100% |
 
-Mann–Whitney vs GIDE: Random Search U=27.5, p=0.087; Genetic Algorithm
-U=49.0, p=0.968.  At this budget there is **no statistically significant**
-advantage at the 0.05 level — only a favourable trend over random search.
-All methods find feasible tactics because the feasible region is large.
+Mann–Whitney vs GIDE: Random Search U=26.5, p=0.071; Genetic Algorithm
+U=55.0, p=0.715.  At this small budget on the base scenario there is still
+**no statistically significant** advantage at the 0.05 level.  The
+decisive evidence for 3.0 comes from hard regimes and paired seeds; see
+the scenario report ([SCENARIOS.md](SCENARIOS.md)), where 3.0 beats the
+mutation-only legacy control and GA on `nightmare`.
 
-**Ablation (budget 100, 10 seeds).** Median final fitness per level:
-mutation probability 0/0.1/0.2/0.4→6 (no detectable effect);
-children 3/5/10→6 (no effect); depth 3/5/8→6 (no effect); restarts
-0→6.5, 3→6, 5→6 (ILS restarts give a small advantage); seeds-to-deepen
-1→6, 3→6, 8→6.5 (deepening every seed slightly hurts).  With coarse
-integer fitness values and 10 seeds the study supports two modest
-conclusions — keep ILS restarts on, do not deepen all seeds — and shows
-the other hyperparameters are insensitive at this scale.
+**Ablation (budget 100, 10 seeds, GIDE 3.0).** Median final fitness per level:
+mutation probability 0/0.1/0.2/0.4→5.5 (no detectable effect);
+children 3→5.0, 5→5.5, 10→6.0 (fewer children per step wins at fixed budget);
+depth 3/5/8→5.5 (no effect); restarts 0→6.0, 3→5.5, 5→5.5 (ILS restarts help);
+seeds-to-deepen 1→6.0, 3→5.5, 8→5.0 (deepening more seeds helps under the
+crossover archive).  Coarse fractional fitness values (margin-aware) make
+these readings finer than in 2.x.
 
 **Robustness (portfolio of fixed-parameter candidates, 500 runs).**
 Cheapest feasible portfolio tactic per scenario: base 6 drones

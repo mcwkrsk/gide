@@ -76,6 +76,31 @@ class IdeaGenerator(ABC):
         """Generate a strongly perturbed version of ``parent``."""
         ...
 
+    def structured_improvements(self, parent: Idea, count: int) -> list[Idea]:
+        """Generate ``count`` systematic single-parameter neighbours.
+
+        Optional; GIDE falls back to random :meth:`generate_improvement`
+        when this is unavailable.  A structured neighbourhood cycles
+        through parameters and both step directions instead of relying
+        on repeated random choices, which makes greedy deepening far
+        more evaluation-efficient.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not implement structured_improvements(); "
+            "random local steps will be used instead"
+        )
+
+    def crossover(self, parent_a: Idea, parent_b: Idea) -> Idea:
+        """Recombine two ideas (optional; enables crossover-assisted GIDE).
+
+        The default implementation raises ``NotImplementedError``; GIDE
+        degrades gracefully to mutation-only search when it is absent.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not implement crossover(); "
+            "crossover-assisted search is unavailable for this generator"
+        )
+
     def idea_from_dict(self, data: dict[str, Any]) -> Idea:
         """Reconstruct an idea from :meth:`Idea.to_dict` output.
 

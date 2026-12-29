@@ -11,7 +11,15 @@ cheapest tactic (fewest deployed drones) whose probability of destroying
 the target reaches at least 0.95.  See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 for the full design ([Russian](docs/ARCHITECTURE.ru.md)).
 
-## Highlights of the current design
+## Highlights of the current design (3.0)
+
+- **Crossover-assisted deepening.** A diverse elite archive (best-fitness
+  slots + genotypically distinct slots) feeds recombination into greedy
+  deepening walks and ILS restarts, so GIDE combines complementary partial
+  tactics instead of being trapped in one descent line.  Local children use
+  a rotating structured coordinate sweep covering every parameter and both
+  step directions.  The original mutation-only behaviour is available by
+  setting all crossover/structured probabilities to zero (`GIDE-Legacy`).
 
 - **Gradient-bearing fitness.** The simulator returns a detailed result, and
   the scalar fitness encodes (feasibility margin, drone count) lexicographically
@@ -94,17 +102,17 @@ an independent simulator seed:
 | Parameter | Value |
 | --- | --- |
 | num_scout_drones | 1 |
-| scout_formation | wedge |
+| scout_formation | line |
 | attack_drones | 4 |
-| attack_pattern | swarm |
-| altitude | 36.54 |
-| approach_speed | 17.11 |
+| attack_pattern | flank |
+| altitude | 45.30 |
+| approach_speed | 14.70 |
 | evasion_maneuver | barrel |
 | use_decoy | True |
 
-- Selection estimate: P(hit) = 0.980 (200 Monte Carlo runs per evaluation)
-- Independent validation: P(hit) = 0.980, 95% CI 0.976–0.984 (5,000 runs)
-- Search cost: 148 evaluation calls, 124 unique simulations
+- Selection estimate: P(hit) = 0.990 (200 Monte Carlo runs per evaluation)
+- Independent validation: P(hit) = 0.981, 95% CI 0.977–0.984 (5,000 runs)
+- Search cost: 173 evaluation calls, 156 unique simulations
 
 Re-running with the same seed reproduces this result.  Exact numbers can
 drift slightly across library versions; the search/validation protocol is
@@ -113,13 +121,15 @@ described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## How the algorithm works
 
 1. **Sample** `num_initial_ideas` random tactics and rank them.
-2. **Deepen** the top seeds: repeatedly generate children (local improvements,
-   plus mutations with probability `mutation_probability`) and move to the
-   best child while it improves the parent.  Equal-fitness sideways moves are
-   allowed a limited number of times to cross plateaus.
-3. **Perturb (ILS):** strongly mutate the global best and deepen again,
-   keeping the overall winner.  Phases stop when the evaluation budget is
-   exhausted or the target fitness is reached.
+2. **Deepen** the top seeds: each child batch mixes elite recombinations
+   (from a diversity-aware archive) with a structured coordinate sweep over
+   every parameter; move to the best child while it improves the parent.
+   Equal-fitness sideways moves are allowed a limited number of times to
+   cross plateaus.
+3. **Perturb (ILS):** restart from the global best or a fitness-biased elite,
+   cross over or mutate, and deepen again, keeping the overall winner.
+   Phases stop when the evaluation budget is exhausted or the target
+   fitness is reached.
 
 ## Repository layout
 
